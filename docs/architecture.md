@@ -14,14 +14,18 @@ The Starlark integration has three Go-native layers:
 
 ## Dependency ownership
 
-- BuildKit source is pinned transitively by the
-  `third_party/lumet-golang` submodule, which pins BuildKit as its own nested
-  submodule. The root `go.mod` replaces `github.com/moby/buildkit` with that
-  checkout so generated wrappers and dependencies resolve against one source
-  revision.
-- Lumet frontend helper implementations remain in
-  `github.com/ep0ll/lumet`; this repository consumes the immutable revision
-  declared in `go.mod`.
+- BuildKit is pinned by the `github.com/moby/buildkit v0.35.1` Go dependency.
+  When checked out, the nested BuildKit Git submodule beneath
+  `third_party/lumet-golang` is the local generation source; otherwise the
+  generator uses the matching Go module cache source.
+- Lumet helper implementations are checked out at
+  `third_party/lumet`. The root `go.mod` uses a local replace directive for
+  this exact submodule commit, so generated wrappers compile against the same
+  `context` and `instructions` source used during binding generation.
+- `third_party/lumet-golang` is retained as the requested third-party
+  interpreter/source repository. Its Yaegi implementation is not part of the
+  Starlark runtime; its nested BuildKit submodule provides the source used for
+  LLB binding generation.
 - `starlarkrt` and `starlarkgen` are owned by this repository and use the
   module path `github.com/ep0ll/lumet-starlark`.
 

@@ -8,9 +8,11 @@ jobs:
   go:
     runs-on: ubuntu-latest
     steps:
-      # Cross-repository submodules may be private. The build and codegen use
-      # the Go module cache; developers can opt into recursive submodule checkout.
+      # The lumet-golang submodule is private. CI only needs the public Lumet
+      # source submodule; BuildKit is available from the pinned Go module.
       - uses: actions/checkout@v4
+      - name: Checkout Lumet source submodule
+        run: git submodule update --init third_party/lumet
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
