@@ -8,6 +8,3 @@ require (
 	go.starlark.net v0.0.0-20261204002516-d911e04ae551
 	golang.org/x/tools v0.51.0
 )
-
-// Use the exact BuildKit source revision pinned by the lumet-golang submodule.
-replace github.com/moby/buildkit => ./third_party/lumet-golang/third_party/buildkit

@@ -1,4 +1,5 @@
-BUILDKIT_DIR ?= ./third_party/lumet-golang/third_party/buildkit
+BUILDKIT_SUBMODULE_DIR := ./third_party/lumet-golang/third_party/buildkit
+BUILDKIT_DIR ?= $(shell if [ -d "$(BUILDKIT_SUBMODULE_DIR)/client/llb" ]; then printf '%s' "$(BUILDKIT_SUBMODULE_DIR)"; else go list -m -f '{{.Dir}}' github.com/moby/buildkit; fi)
 LUMET_DIR ?= $(shell go list -m -f '{{.Dir}}' github.com/ep0ll/lumet)
 STARLARK_DIR := ./starlark/gen
 

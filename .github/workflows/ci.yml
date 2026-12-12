@@ -8,9 +8,9 @@ jobs:
   go:
     runs-on: ubuntu-latest
     steps:
+      # Cross-repository submodules may be private. The build and codegen use
+      # the Go module cache; developers can opt into recursive submodule checkout.
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
