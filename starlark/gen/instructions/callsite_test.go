@@ -120,3 +120,66 @@ instr = with_location(
 		}
 	}
 }
+
+
+func TestStarlarkWithConstraintsCanOverrideSourceLocation(t *testing.T) {
+	globals := make(starlark.StringDict, len(Module.Members)+1)
+	for name, value := range Module.Members {
+		globals[name] = value
+	}
+	globals["new_source_map"] = llbgen.Module.Members["new_source_map"]
+
+	result, err := starlark.ExecFile(
+		&starlark.Thread{Name: "source-location-constraints-test"},
+		"build.star",
+		`sm = new_source_map(None, "constraints-override.star", "starlark", b"")
+location = sm.location([
+    {"Start": {"Line": 88, "Character": 3}, "End": {"Line": 88, "Character": 9}},
+])
+instr = with_constraints(workdir("/app"), location)
+`,
+		globals,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	instr, err := starlarkrt.UnpackAs[targetpkg.Instruction](nil, result["instr"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := targetpkg.BuildStage(context.Background(), []targetpkg.Instruction{instr})
+	if err != nil {
+		t.Fatal(err)
+	}
+	def, err := state.LLB.Marshal(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if def.Source == nil {
+		t.Fatal("expected a constraints-provided source location in the LLB definition")
+	}
+
+	foundOverride := false
+	for _, locations := range def.Source.Locations {
+		for _, location := range locations.Locations {
+			if location.SourceIndex < 0 || int(location.SourceIndex) >= len(def.Source.Infos) {
+				continue
+			}
+			source := def.Source.Infos[location.SourceIndex]
+			for _, sourceRange := range location.Ranges {
+				if source.Filename == "constraints-override.star" && sourceRange.Start != nil && sourceRange.Start.Line == 88 {
+					foundOverride = true
+				}
+			}
+		}
+	}
+	if !foundOverride {
+		t.Fatalf("expected constraints-override.star line 88, got source infos %#v and locations %#v", def.Source.Infos, def.Source.Locations)
+	}
+	for _, source := range def.Source.Infos {
+		if source.Filename == "build.star" {
+			t.Fatalf("automatic build.star location was not replaced: %#v", def.Source.Infos)
+		}
+	}
+}
