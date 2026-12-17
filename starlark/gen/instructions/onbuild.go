@@ -39,7 +39,7 @@ func fn_Onbuild(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		return nil, fmt.Errorf("%s: parameter expr: %w", b.Name(), err)
 	}
 	r0 := targetpkg.Onbuild(p0)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 func fn_OnbuildInstr(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -63,7 +63,7 @@ func fn_OnbuildInstr(thread *starlark.Thread, b *starlark.Builtin, args starlark
 		return nil, fmt.Errorf("%s: parameter instr: %w", b.Name(), err)
 	}
 	r0 := targetpkg.OnbuildInstr(p0, p1)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

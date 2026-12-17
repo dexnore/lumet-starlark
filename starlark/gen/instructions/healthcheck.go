@@ -40,7 +40,7 @@ func fn_Healthcheck(thread *starlark.Thread, b *starlark.Builtin, args starlark.
 		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 	}
 	r0 := targetpkg.Healthcheck(p0)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 func fn_HealthcheckNone(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -49,7 +49,7 @@ func fn_HealthcheckNone(thread *starlark.Thread, b *starlark.Builtin, args starl
 		return nil, err
 	}
 	r0 := targetpkg.HealthcheckNone()
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

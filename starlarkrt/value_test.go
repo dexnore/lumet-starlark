@@ -55,3 +55,31 @@ func TestUnpackSpecialTypes(t *testing.T) {
 		t.Fatalf("unexpected platform: %+v, %v", plat, err)
 	}
 }
+
+
+func TestCallerPosition(t *testing.T) {
+	var filename string
+	var line, column int32
+	where := starlark.NewBuiltin("where", func(thread *starlark.Thread, _ *starlark.Builtin, _ starlark.Tuple, _ []starlark.Tuple) (starlark.Value, error) {
+		pos, ok := CallerPosition(thread)
+		if !ok {
+			t.Errorf("CallerPosition did not find the Starlark caller frame")
+			return starlark.None, nil
+		}
+		filename, line, column = pos.Filename(), pos.Line, pos.Col
+		return starlark.None, nil
+	})
+
+	_, err := starlark.ExecFile(
+		&starlark.Thread{Name: "caller-position-test"},
+		"build.star",
+		"pass\nwhere()\n",
+		starlark.StringDict{"where": where},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if filename != "build.star" || line != 2 || column <= 0 {
+		t.Fatalf("CallerPosition = %s:%d:%d, want build.star:2:<positive>", filename, line, column)
+	}
+}

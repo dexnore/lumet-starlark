@@ -7,6 +7,8 @@ import (
 	"fmt"
 	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	"github.com/moby/buildkit/client/llb"
+	"github.com/moby/buildkit/frontend/dockerfile/parser"
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
 )
@@ -22,6 +24,8 @@ func init() {
 	// Functions
 	Module.Members["apply_all"] = starlark.NewBuiltin("apply_all", fn_ApplyAll)
 	Module.Members["build_stage"] = starlark.NewBuiltin("build_stage", fn_BuildStage)
+	Module.Members["with_constraints"] = starlark.NewBuiltin("with_constraints", fn_WithConstraints)
+	Module.Members["with_location"] = starlark.NewBuiltin("with_location", fn_WithLocation)
 
 	// Struct constructors
 
@@ -106,6 +110,61 @@ func fn_BuildStage(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 		return nil, err
 	}
 	return starlarkrt.FromGo(r0), nil
+}
+
+func fn_WithConstraints(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var err error
+	fixedArgs, restArgs, err := starlarkrt.SplitVariadicArgs(args, 1)
+	if err != nil {
+		return nil, err
+	}
+	var (
+		v0   starlark.Value
+		vVar starlark.Value
+	)
+	if err := starlark.UnpackArgs(b.Name(), fixedArgs, kwargs, "instr", &v0, "opts?", &vVar); err != nil {
+		return nil, err
+	}
+	p0, err := starlarkrt.UnpackAs[targetpkg.Instruction](thread, v0)
+	if err != nil {
+		return nil, fmt.Errorf("%s: parameter instr: %w", b.Name(), err)
+	}
+	p1, err := starlarkrt.UnpackVariadic[llb.ConstraintsOpt](thread, vVar, restArgs)
+	if err != nil {
+		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+	}
+	r0 := targetpkg.WithConstraints(p0, p1...)
+	return starlarkrt.FromGoAt(thread, r0), nil
+}
+
+func fn_WithLocation(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
+	var err error
+	fixedArgs, restArgs, err := starlarkrt.SplitVariadicArgs(args, 2)
+	if err != nil {
+		return nil, err
+	}
+	var (
+		v0   starlark.Value
+		v1   starlark.Value
+		vVar starlark.Value
+	)
+	if err := starlark.UnpackArgs(b.Name(), fixedArgs, kwargs, "instr", &v0, "sm", &v1, "ranges?", &vVar); err != nil {
+		return nil, err
+	}
+	p0, err := starlarkrt.UnpackAs[targetpkg.Instruction](thread, v0)
+	if err != nil {
+		return nil, fmt.Errorf("%s: parameter instr: %w", b.Name(), err)
+	}
+	p1, err := starlarkrt.UnpackAs[*llb.SourceMap](thread, v1)
+	if err != nil {
+		return nil, fmt.Errorf("%s: parameter sm: %w", b.Name(), err)
+	}
+	p2, err := starlarkrt.UnpackVariadic[parser.Range](thread, vVar, restArgs)
+	if err != nil {
+		return nil, fmt.Errorf("%s: parameter ranges: %w", b.Name(), err)
+	}
+	r0 := targetpkg.WithLocation(p0, p1, p2...)
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

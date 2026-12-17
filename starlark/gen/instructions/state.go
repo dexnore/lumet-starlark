@@ -952,6 +952,7 @@ func ctor_State(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		sv_f46 starlark.Value
 		sv_f47 starlark.Value
 		sv_f48 starlark.Value
+		sv_f49 starlark.Value
 	)
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"llb??", &sv_f0,
@@ -1003,6 +1004,7 @@ func ctor_State(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		"image_meta_resolver??", &sv_f46,
 		"gateway_client??", &sv_f47,
 		"writer??", &sv_f48,
+		"constraints??", &sv_f49,
 	); err != nil {
 		return nil, err
 	}
@@ -1349,6 +1351,13 @@ func ctor_State(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		}
 		v.Writer = fv
 	}
+	if sv_f49 != nil {
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, sv_f49)
+		if err != nil {
+			return nil, fmt.Errorf("%s: field constraints: %w", b.Name(), err)
+		}
+		v.Constraints = fv
+	}
 	return newWrap_State(v), nil
 }
 
@@ -1483,6 +1492,8 @@ func (w *Wrap_State) Attr(name string) (starlark.Value, error) {
 		return starlarkrt.FromGo(w.Val.GatewayClient), nil
 	case "writer":
 		return starlarkrt.FromGo(w.Val.Writer), nil
+	case "constraints":
+		return starlarkrt.FromGo(w.Val.Constraints), nil
 	case "add_stage":
 		return starlark.NewBuiltin("add_stage", w.m_State_AddStage), nil
 	case "clone":
@@ -1567,6 +1578,7 @@ func (w *Wrap_State) AttrNames() []string {
 		"image_meta_resolver",
 		"gateway_client",
 		"writer",
+		"constraints",
 		"add_stage",
 		"clone",
 		"commit_history",
@@ -1934,6 +1946,13 @@ func (w *Wrap_State) SetField(name string, val starlark.Value) error {
 			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
 		}
 		w.Val.Writer = fv
+		return nil
+	case "constraints":
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](nil, val)
+		if err != nil {
+			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
+		}
+		w.Val.Constraints = fv
 		return nil
 	default:
 		return starlark.NoSuchAttrError(fmt.Sprintf("%s has no .%s field", w.Type(), name))

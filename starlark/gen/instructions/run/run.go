@@ -1201,6 +1201,7 @@ func ctor_Options(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 		sv_f3 starlark.Value
 		sv_f4 starlark.Value
 		sv_f5 starlark.Value
+		sv_f6 starlark.Value
 	)
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"mounts??", &sv_f0,
@@ -1209,6 +1210,7 @@ func ctor_Options(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 		"devices??", &sv_f3,
 		"ignore_cache??", &sv_f4,
 		"custom_name??", &sv_f5,
+		"constraints??", &sv_f6,
 	); err != nil {
 		return nil, err
 	}
@@ -1253,6 +1255,13 @@ func ctor_Options(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 			return nil, fmt.Errorf("%s: field custom_name: %w", b.Name(), err)
 		}
 		v.CustomName = fv
+	}
+	if sv_f6 != nil {
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, sv_f6)
+		if err != nil {
+			return nil, fmt.Errorf("%s: field constraints: %w", b.Name(), err)
+		}
+		v.Constraints = fv
 	}
 	return newWrap_Options(v), nil
 }
@@ -1302,6 +1311,8 @@ func (w *Wrap_Options) Attr(name string) (starlark.Value, error) {
 		return starlarkrt.FromGo(w.Val.IgnoreCache), nil
 	case "custom_name":
 		return starlarkrt.FromGo(w.Val.CustomName), nil
+	case "constraints":
+		return starlarkrt.FromGo(w.Val.Constraints), nil
 	default:
 		return nil, starlark.NoSuchAttrError(fmt.Sprintf("%s has no .%s attribute", w.Type(), name))
 	}
@@ -1315,6 +1326,7 @@ func (w *Wrap_Options) AttrNames() []string {
 		"devices",
 		"ignore_cache",
 		"custom_name",
+		"constraints",
 	})
 }
 
@@ -1367,6 +1379,13 @@ func (w *Wrap_Options) SetField(name string, val starlark.Value) error {
 			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
 		}
 		w.Val.CustomName = fv
+		return nil
+	case "constraints":
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](nil, val)
+		if err != nil {
+			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
+		}
+		w.Val.Constraints = fv
 		return nil
 	default:
 		return starlark.NoSuchAttrError(fmt.Sprintf("%s has no .%s field", w.Type(), name))

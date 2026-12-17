@@ -38,7 +38,7 @@ func fn_Maintainer(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 		return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
 	}
 	r0 := targetpkg.Maintainer(p0)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

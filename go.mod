@@ -2,6 +2,8 @@ module github.com/ep0ll/lumet-starlark
 
 go 1.27
 
+toolchain go1.27.5
+
 require (
 	ant-lang.org v0.6.0
 	github.com/containerd/containerd/v2 v2.4.2

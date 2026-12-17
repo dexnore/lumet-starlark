@@ -73,6 +73,7 @@ func ctor_Options(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 		sv_f2 starlark.Value
 		sv_f3 starlark.Value
 		sv_f4 starlark.Value
+		sv_f5 starlark.Value
 	)
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"as_??", &sv_f0,
@@ -80,6 +81,7 @@ func ctor_Options(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 		"reset??", &sv_f2,
 		"resolve_mode??", &sv_f3,
 		"image_opts??", &sv_f4,
+		"constraints??", &sv_f5,
 	); err != nil {
 		return nil, err
 	}
@@ -117,6 +119,13 @@ func ctor_Options(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 			return nil, fmt.Errorf("%s: field image_opts: %w", b.Name(), err)
 		}
 		v.ImageOpts = fv
+	}
+	if sv_f5 != nil {
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, sv_f5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: field constraints: %w", b.Name(), err)
+		}
+		v.Constraints = fv
 	}
 	return newWrap_Options(v), nil
 }
@@ -164,6 +173,8 @@ func (w *Wrap_Options) Attr(name string) (starlark.Value, error) {
 		return starlarkrt.FromGo(w.Val.ResolveMode), nil
 	case "image_opts":
 		return starlarkrt.FromGo(w.Val.ImageOpts), nil
+	case "constraints":
+		return starlarkrt.FromGo(w.Val.Constraints), nil
 	default:
 		return nil, starlark.NoSuchAttrError(fmt.Sprintf("%s has no .%s attribute", w.Type(), name))
 	}
@@ -176,6 +187,7 @@ func (w *Wrap_Options) AttrNames() []string {
 		"reset",
 		"resolve_mode",
 		"image_opts",
+		"constraints",
 	})
 }
 
@@ -221,6 +233,13 @@ func (w *Wrap_Options) SetField(name string, val starlark.Value) error {
 			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
 		}
 		w.Val.ImageOpts = fv
+		return nil
+	case "constraints":
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](nil, val)
+		if err != nil {
+			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
+		}
+		w.Val.Constraints = fv
 		return nil
 	default:
 		return starlark.NoSuchAttrError(fmt.Sprintf("%s has no .%s field", w.Type(), name))

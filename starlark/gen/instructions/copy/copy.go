@@ -498,6 +498,7 @@ func ctor_Options(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 		sv_f4 starlark.Value
 		sv_f5 starlark.Value
 		sv_f6 starlark.Value
+		sv_f7 starlark.Value
 	)
 	if err := starlark.UnpackArgs(b.Name(), args, kwargs,
 		"from_??", &sv_f0,
@@ -507,6 +508,7 @@ func ctor_Options(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 		"link??", &sv_f4,
 		"exclude??", &sv_f5,
 		"parents??", &sv_f6,
+		"constraints??", &sv_f7,
 	); err != nil {
 		return nil, err
 	}
@@ -559,6 +561,13 @@ func ctor_Options(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 		}
 		v.Parents = fv
 	}
+	if sv_f7 != nil {
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, sv_f7)
+		if err != nil {
+			return nil, fmt.Errorf("%s: field constraints: %w", b.Name(), err)
+		}
+		v.Constraints = fv
+	}
 	return newWrap_Options(v), nil
 }
 
@@ -609,6 +618,8 @@ func (w *Wrap_Options) Attr(name string) (starlark.Value, error) {
 		return starlarkrt.FromGo(w.Val.Exclude), nil
 	case "parents":
 		return starlarkrt.FromGo(w.Val.Parents), nil
+	case "constraints":
+		return starlarkrt.FromGo(w.Val.Constraints), nil
 	default:
 		return nil, starlark.NoSuchAttrError(fmt.Sprintf("%s has no .%s attribute", w.Type(), name))
 	}
@@ -623,6 +634,7 @@ func (w *Wrap_Options) AttrNames() []string {
 		"link",
 		"exclude",
 		"parents",
+		"constraints",
 	})
 }
 
@@ -682,6 +694,13 @@ func (w *Wrap_Options) SetField(name string, val starlark.Value) error {
 			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
 		}
 		w.Val.Parents = fv
+		return nil
+	case "constraints":
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](nil, val)
+		if err != nil {
+			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
+		}
+		w.Val.Constraints = fv
 		return nil
 	default:
 		return starlark.NoSuchAttrError(fmt.Sprintf("%s has no .%s field", w.Type(), name))

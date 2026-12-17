@@ -437,11 +437,25 @@ func buildCallModel(goName, wrapperName string, sig *types.Signature, im *import
 		}
 		cm.Results = append(cm.Results, ResultModel{
 			VarName: varName,
-			IsError: isErr,
+			IsError:       isErr,
+			IsInstruction: isInstructionResult(r.Type()),
 		})
 	}
 
 	return cm
+}
+
+
+func isInstructionResult(t types.Type) bool {
+	t = types.Unalias(t)
+	named, ok := t.(*types.Named)
+	if !ok {
+		return false
+	}
+	obj := named.Obj()
+	return obj.Name() == "Instruction" &&
+		obj.Pkg() != nil &&
+		obj.Pkg().Path() == "github.com/ep0ll/lumet/instructions"
 }
 
 func buildStructModel(obj *types.TypeName, named *types.Named, st *types.Struct, tp *types.Package, im *importManager) StructModel {

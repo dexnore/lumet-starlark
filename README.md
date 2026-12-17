@@ -52,6 +52,16 @@ go vet ./...
 make verify-generated
 ```
 
+## Starlark instruction source locations
+
+Every generated binding that returns a Lumet `instructions.Instruction` captures
+its Starlark caller before the builtin returns. The runtime reads
+`thread.CallFrame(1)` (the caller of the generated builtin), converts its
+filename, line, and column into a BuildKit `llb.SourceMap` location, and wraps
+the instruction with `instructions.WithConstraints`. This is automatic for
+`COPY`, `ADD`, `RUN`, `FROM`, `WORKDIR`, and the other instruction
+constructors; Starlark programs do not need to supply parser ranges manually.
+
 ## Use the generated modules
 
 The generated Go packages are under `starlark/gen`. Import the packages you

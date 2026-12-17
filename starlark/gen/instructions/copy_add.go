@@ -53,7 +53,7 @@ func fn_Copy(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, 
 		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 	}
 	r0 := targetpkg.Copy(p0, p1, p2)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 func fn_Add(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -83,7 +83,7 @@ func fn_Add(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, k
 		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 	}
 	r0 := targetpkg.Add(p0, p1, p2)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers
