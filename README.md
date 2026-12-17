@@ -63,8 +63,8 @@ the instruction with `instructions.WithConstraints`. This is automatic for
 constructors; Starlark programs do not need to supply parser ranges manually.
 
 The automatic location is a default, not a hard-coded value. To replace it,
-use `instructions.with_location(instr, source_map, ranges)`, or pass a
-`llb.SourceMap.location(ranges)` option to
+use `instructions.with_location(instr, source_map, ranges)`, or pass
+`source_map.location(ranges)` (from the `llb` module) to
 `instructions.with_constraints(instr, ...)`. An explicit source-location
 option replaces the captured callsite for the wrapped instruction, while
 ordinary LLB constraints continue to compose. The decorator itself preserves
