@@ -15,7 +15,7 @@ func TestStarlarkInstructionCarriesCallerSourceLocation(t *testing.T) {
 		globals[name] = value
 	}
 
-	_, err := starlark.ExecFile(
+	result, err := starlark.ExecFile(
 		&starlark.Thread{Name: "source-location-test"},
 		"build.star",
 		"# a comment\ninstr = workdir(\"/app\")\n",
@@ -25,7 +25,7 @@ func TestStarlarkInstructionCarriesCallerSourceLocation(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	instr, err := starlarkrt.UnpackAs[targetpkg.Instruction](nil, globals["instr"])
+	instr, err := starlarkrt.UnpackAs[targetpkg.Instruction](nil, result["instr"])
 	if err != nil {
 		t.Fatal(err)
 	}
