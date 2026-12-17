@@ -22,7 +22,7 @@ package {{.DestPkg}}
 import (
 	"go.starlark.net/starlark"
 	"go.starlark.net/starlarkstruct"
-{{- if eq .SrcImportPath "github.com/ep0ll/lumet/instructions"}}
+{{if eq .SrcImportPath "github.com/ep0ll/lumet/instructions"}}
 	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"github.com/moby/buildkit/client/llb"
@@ -38,7 +38,7 @@ var Module = &starlarkstruct.Module{
 
 var postInits []func()
 
-{{- if eq .SrcImportPath "github.com/ep0ll/lumet/instructions"}}
+{{if eq .SrcImportPath "github.com/ep0ll/lumet/instructions"}}
 // Capture the Starlark caller while the generated builtin still has access to
 // its thread, then attach BuildKit source-location constraints to instructions.
 func init() {

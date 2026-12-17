@@ -3,6 +3,10 @@
 package instructions
 
 import (
+	targetpkg "github.com/ep0ll/lumet/instructions"
+	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	"github.com/moby/buildkit/client/llb"
+	"github.com/moby/buildkit/solver/pb"
 	"go.starlark.net/starlark"
 	"go.starlark.net/starlarkstruct"
 )
@@ -14,3 +18,36 @@ var Module = &starlarkstruct.Module{
 }
 
 var postInits []func()
+
+// Capture the Starlark caller while the generated builtin still has access to
+// its thread, then attach BuildKit source-location constraints to instructions.
+func init() {
+	starlarkrt.RegisterCallSiteHook(func(thread *starlark.Thread, value any) (any, bool) {
+		instr, ok := value.(targetpkg.Instruction)
+		if !ok || instr == nil {
+			return value, false
+		}
+		pos, ok := starlarkrt.CallerPosition(thread)
+		if !ok {
+			return value, false
+		}
+		filename := pos.Filename()
+		if filename == "" || filename == "<invalid>" {
+			return value, false
+		}
+		startColumn := pos.Col - 1
+		if startColumn < 0 {
+			startColumn = 0
+		}
+		endColumn := pos.Col
+		if endColumn <= startColumn {
+			endColumn = startColumn + 1
+		}
+		sourceMap := llb.NewSourceMap(nil, filename, "starlark", nil)
+		location := sourceMap.Location([]*pb.Range{{
+			Start: &pb.Position{Line: pos.Line, Character: startColumn},
+			End:   &pb.Position{Line: pos.Line, Character: endColumn},
+		}})
+		return targetpkg.WithConstraints(instr, location), true
+	})
+}
