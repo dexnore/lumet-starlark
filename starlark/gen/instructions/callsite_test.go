@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	targetpkg "github.com/ep0ll/lumet/instructions"
+	llbgen "github.com/ep0ll/lumet-starlark/starlark/gen/llb"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"go.starlark.net/starlark"
 )
@@ -53,5 +54,69 @@ func TestStarlarkInstructionCarriesCallerSourceLocation(t *testing.T) {
 	}
 	if !found {
 		t.Fatalf("expected a source range on build.star line 2, got %#v", def.Source.Locations)
+	}
+}
+
+
+func TestStarlarkInstructionSourceLocationCanBeOverridden(t *testing.T) {
+	globals := make(starlark.StringDict, len(Module.Members)+1)
+	for name, value := range Module.Members {
+		globals[name] = value
+	}
+	globals["new_source_map"] = llbgen.Module.Members["new_source_map"]
+
+	result, err := starlark.ExecFile(
+		&starlark.Thread{Name: "source-location-override-test"},
+		"build.star",
+		`sm = new_source_map(None, "override.star", "starlark", b"")
+instr = with_location(
+    workdir("/app"),
+    sm,
+    [{"Start": {"Line": 77, "Character": 2}, "End": {"Line": 77, "Character": 8}}],
+)
+`,
+		globals,
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	instr, err := starlarkrt.UnpackAs[targetpkg.Instruction](nil, result["instr"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := targetpkg.BuildStage(context.Background(), []targetpkg.Instruction{instr})
+	if err != nil {
+		t.Fatal(err)
+	}
+	def, err := state.LLB.Marshal(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if def.Source == nil {
+		t.Fatal("expected an overridden source location in the LLB definition")
+	}
+
+	foundOverride := false
+	for _, locations := range def.Source.Locations {
+		for _, location := range locations.Locations {
+			if location.SourceIndex < 0 || int(location.SourceIndex) >= len(def.Source.Infos) {
+				continue
+			}
+			source := def.Source.Infos[location.SourceIndex]
+			for _, sourceRange := range location.Ranges {
+				if source.Filename == "override.star" && sourceRange.Start != nil && sourceRange.Start.Line == 77 {
+					foundOverride = true
+				}
+			}
+		}
+	}
+	if !foundOverride {
+		t.Fatalf("expected override.star line 77, got source infos %#v and locations %#v", def.Source.Infos, def.Source.Locations)
+	}
+	for _, source := range def.Source.Infos {
+		if source.Filename == "build.star" {
+			t.Fatalf("automatic build.star location was not replaced: %#v", def.Source.Infos)
+		}
 	}
 }

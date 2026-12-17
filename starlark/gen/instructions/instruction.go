@@ -137,8 +137,8 @@ func fn_WithConstraints(thread *starlark.Thread, b *starlark.Builtin, args starl
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 	}
-	r0 := targetpkg.WithConstraints(p0, p1...)
-	return starlarkrt.FromGoAt(thread, r0), nil
+	r0 := withUserConstraints(p0, p1...)
+	return starlarkrt.FromGo(r0), nil
 }
 
 func fn_WithLocation(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -172,8 +172,8 @@ func fn_WithLocation(thread *starlark.Thread, b *starlark.Builtin, args starlark
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter ranges: %w", b.Name(), err)
 	}
-	r0 := targetpkg.WithLocation(p0, p1, p2...)
-	return starlarkrt.FromGoAt(thread, r0), nil
+	r0 := withUserLocation(p0, p1, p2...)
+	return starlarkrt.FromGo(r0), nil
 }
 
 // Struct wrappers

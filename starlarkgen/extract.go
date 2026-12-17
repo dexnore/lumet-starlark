@@ -218,6 +218,11 @@ func (e *Extractor) buildModel(tp *types.Package, objs []types.Object, singleFil
 				continue
 			}
 			call := buildCallModel(o.Name(), "fn_"+o.Name(), sig, im)
+			if tp.Path() == "github.com/ep0ll/lumet/instructions" && isInstructionDecorator(o.Name()) {
+				for i := range call.Results {
+					call.Results[i].IsInstruction = false
+				}
+			}
 			if call.HasContext {
 				needContext = true
 			}
@@ -445,6 +450,10 @@ func buildCallModel(goName, wrapperName string, sig *types.Signature, im *import
 	return cm
 }
 
+
+func isInstructionDecorator(name string) bool {
+	return name == "WithConstraints" || name == "WithLocation"
+}
 
 func isInstructionResult(t types.Type) bool {
 	t = types.Unalias(t)
