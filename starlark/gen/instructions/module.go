@@ -35,7 +35,7 @@ func init() {
 		if filename == "" || filename == "<invalid>" {
 			return value, false
 		}
-		startColumn := pos.Col - 1
+		startColumn := pos.Col - 1 // Starlark is one-based; BuildKit is zero-based.
 		if startColumn < 0 {
 			startColumn = 0
 		}

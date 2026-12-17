@@ -26,7 +26,8 @@ func init() {
 
 func fn_Workdir(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
-	fixedArgs, restArgs, err := starlarkrt.SplitVariadicArgs(args, 1)
+	var fixedArgs, restArgs starlark.Tuple
+	fixedArgs, restArgs, err = starlarkrt.SplitVariadicArgs(args, 1)
 	if err != nil {
 		return nil, err
 	}
@@ -34,7 +35,10 @@ func fn_Workdir(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		v0   starlark.Value
 		vVar starlark.Value
 	)
-	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs, "dir", &v0, "opts?", &vVar); err != nil {
+	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
+		"dir", &v0,
+		"opts?", &vVar,
+	); err != nil {
 		return nil, err
 	}
 	p0, err := starlarkrt.UnpackAs[string](thread, v0)

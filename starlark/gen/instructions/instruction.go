@@ -114,7 +114,8 @@ func fn_BuildStage(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 
 func fn_WithConstraints(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
-	fixedArgs, restArgs, err := starlarkrt.SplitVariadicArgs(args, 1)
+	var fixedArgs, restArgs starlark.Tuple
+	fixedArgs, restArgs, err = starlarkrt.SplitVariadicArgs(args, 1)
 	if err != nil {
 		return nil, err
 	}
@@ -122,7 +123,10 @@ func fn_WithConstraints(thread *starlark.Thread, b *starlark.Builtin, args starl
 		v0   starlark.Value
 		vVar starlark.Value
 	)
-	if err := starlark.UnpackArgs(b.Name(), fixedArgs, kwargs, "instr", &v0, "opts?", &vVar); err != nil {
+	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
+		"instr", &v0,
+		"opts?", &vVar,
+	); err != nil {
 		return nil, err
 	}
 	p0, err := starlarkrt.UnpackAs[targetpkg.Instruction](thread, v0)
@@ -139,7 +143,8 @@ func fn_WithConstraints(thread *starlark.Thread, b *starlark.Builtin, args starl
 
 func fn_WithLocation(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
-	fixedArgs, restArgs, err := starlarkrt.SplitVariadicArgs(args, 2)
+	var fixedArgs, restArgs starlark.Tuple
+	fixedArgs, restArgs, err = starlarkrt.SplitVariadicArgs(args, 2)
 	if err != nil {
 		return nil, err
 	}
@@ -148,7 +153,11 @@ func fn_WithLocation(thread *starlark.Thread, b *starlark.Builtin, args starlark
 		v1   starlark.Value
 		vVar starlark.Value
 	)
-	if err := starlark.UnpackArgs(b.Name(), fixedArgs, kwargs, "instr", &v0, "sm", &v1, "ranges?", &vVar); err != nil {
+	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
+		"instr", &v0,
+		"sm", &v1,
+		"ranges?", &vVar,
+	); err != nil {
 		return nil, err
 	}
 	p0, err := starlarkrt.UnpackAs[targetpkg.Instruction](thread, v0)
