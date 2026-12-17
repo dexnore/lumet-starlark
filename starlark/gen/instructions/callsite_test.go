@@ -57,7 +57,6 @@ func TestStarlarkInstructionCarriesCallerSourceLocation(t *testing.T) {
 	}
 }
 
-
 func TestStarlarkInstructionSourceLocationCanBeOverridden(t *testing.T) {
 	globals := make(starlark.StringDict, len(Module.Members)+1)
 	for name, value := range Module.Members {
@@ -120,7 +119,6 @@ instr = with_location(
 		}
 	}
 }
-
 
 func TestStarlarkWithConstraintsCanOverrideSourceLocation(t *testing.T) {
 	globals := make(starlark.StringDict, len(Module.Members)+1)

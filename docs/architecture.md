@@ -49,3 +49,8 @@ composes it onto the returned instruction through
 the instruction wrapper rather than to the surrounding build orchestration.
 The location range uses Starlark's one-based rune column converted to
 BuildKit's zero-based character offset.
+
+The captured location is a default. The Starlark `with_location` decorator, or
+`with_constraints` with an explicit `SourceMap.location` option, replaces it
+for that instruction. Other constraint options remain scoped to the wrapped
+instruction and continue to compose.
