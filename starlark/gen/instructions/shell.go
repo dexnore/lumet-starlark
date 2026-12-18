@@ -39,7 +39,7 @@ func fn_Shell(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple,
 		return nil, fmt.Errorf("%s: parameter args: %w", b.Name(), err)
 	}
 	r0 := targetpkg.Shell(p0...)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

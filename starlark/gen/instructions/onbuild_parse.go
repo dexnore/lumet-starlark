@@ -41,7 +41,7 @@ func fn_ParseOnBuildInstruction(thread *starlark.Thread, b *starlark.Builtin, ar
 	if err != nil {
 		return nil, err
 	}
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

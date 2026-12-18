@@ -39,7 +39,7 @@ func fn_Expose(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple
 		return nil, fmt.Errorf("%s: parameter ports: %w", b.Name(), err)
 	}
 	r0 := targetpkg.Expose(p0...)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

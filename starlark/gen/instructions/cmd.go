@@ -40,7 +40,7 @@ func fn_Cmd(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, k
 		return nil, fmt.Errorf("%s: parameter args: %w", b.Name(), err)
 	}
 	r0 := targetpkg.Cmd(p0...)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 func fn_CmdShell(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -58,7 +58,7 @@ func fn_CmdShell(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tup
 		return nil, fmt.Errorf("%s: parameter cmd: %w", b.Name(), err)
 	}
 	r0 := targetpkg.CmdShell(p0)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

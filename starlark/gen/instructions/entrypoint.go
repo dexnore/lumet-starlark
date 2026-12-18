@@ -40,7 +40,7 @@ func fn_Entrypoint(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 		return nil, fmt.Errorf("%s: parameter args: %w", b.Name(), err)
 	}
 	r0 := targetpkg.Entrypoint(p0...)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 func fn_EntrypointShell(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
@@ -58,7 +58,7 @@ func fn_EntrypointShell(thread *starlark.Thread, b *starlark.Builtin, args starl
 		return nil, fmt.Errorf("%s: parameter cmd: %w", b.Name(), err)
 	}
 	r0 := targetpkg.EntrypointShell(p0)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

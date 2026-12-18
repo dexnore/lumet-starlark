@@ -38,3 +38,19 @@ Rust binding pipeline is not used to construct or call Starlark values.
 BuildKit and Lumet package sources. Generated files are committed so downstream
 consumers do not need to run the generator. CI regenerates the wrappers and
 checks that the working tree remains unchanged.
+
+## Instruction source mapping
+
+Generated Lumet instruction builtins return through `starlarkrt.FromGoAt`.
+The generated instructions module registers a call-site hook that reads
+`thread.CallFrame(1)`, creates a BuildKit `llb.SourceMap` location, and
+composes it onto the returned instruction through
+`instructions.WithConstraints`. This keeps source attribution attached to
+the instruction wrapper rather than to the surrounding build orchestration.
+The location range uses Starlark's one-based rune column converted to
+BuildKit's zero-based character offset.
+
+The captured location is a default. The Starlark `with_location` decorator, or
+`with_constraints` with an explicit `SourceMap.location` option, replaces it
+for that instruction. Other constraint options remain scoped to the wrapped
+instruction and continue to compose.

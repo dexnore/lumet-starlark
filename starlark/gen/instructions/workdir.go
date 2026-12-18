@@ -6,6 +6,7 @@ import (
 	"fmt"
 	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	"github.com/moby/buildkit/client/llb"
 	"go.starlark.net/starlark"
 )
 
@@ -25,11 +26,18 @@ func init() {
 
 func fn_Workdir(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
+	var fixedArgs, restArgs starlark.Tuple
+	fixedArgs, restArgs, err = starlarkrt.SplitVariadicArgs(args, 1)
+	if err != nil {
+		return nil, err
+	}
 	var (
-		v0 starlark.Value
+		v0   starlark.Value
+		vVar starlark.Value
 	)
-	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
+	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
 		"dir", &v0,
+		"opts?", &vVar,
 	); err != nil {
 		return nil, err
 	}
@@ -37,8 +45,12 @@ func fn_Workdir(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter dir: %w", b.Name(), err)
 	}
-	r0 := targetpkg.Workdir(p0)
-	return starlarkrt.FromGo(r0), nil
+	p1, err := starlarkrt.UnpackVariadic[llb.ConstraintsOpt](thread, vVar, restArgs)
+	if err != nil {
+		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+	}
+	r0 := targetpkg.Workdir(p0, p1...)
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

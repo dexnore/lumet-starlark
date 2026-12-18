@@ -45,7 +45,7 @@ func fn_Run(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, k
 		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 	}
 	r0 := targetpkg.Run(p0, p1)
-	return starlarkrt.FromGo(r0), nil
+	return starlarkrt.FromGoAt(thread, r0), nil
 }
 
 // Struct wrappers

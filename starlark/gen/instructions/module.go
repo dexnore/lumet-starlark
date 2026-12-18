@@ -3,6 +3,12 @@
 package instructions
 
 import (
+	"context"
+	targetpkg "github.com/ep0ll/lumet/instructions"
+	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	"github.com/moby/buildkit/client/llb"
+	"github.com/moby/buildkit/frontend/dockerfile/parser"
+	"github.com/moby/buildkit/solver/pb"
 	"go.starlark.net/starlark"
 	"go.starlark.net/starlarkstruct"
 )
@@ -14,3 +20,100 @@ var Module = &starlarkstruct.Module{
 }
 
 var postInits []func()
+
+// defaultSourceLocationOpt applies the generated callsite only when the
+// instruction has not already received an explicit source location.
+type defaultSourceLocationOpt struct {
+	option llb.ConstraintsOpt
+}
+
+func (o defaultSourceLocationOpt) SetConstraintsOption(c *llb.Constraints) {
+	if len(c.SourceLocations) == 0 && o.option != nil {
+		o.option.SetConstraintsOption(c)
+	}
+}
+
+type clearSourceLocationsOpt struct{}
+
+func (clearSourceLocationsOpt) SetConstraintsOption(c *llb.Constraints) {
+	c.SourceLocations = nil
+}
+
+func constraintsHaveSourceLocations(opts []llb.ConstraintsOpt) bool {
+	probe := &llb.Constraints{}
+	for _, opt := range opts {
+		if opt != nil {
+			opt.SetConstraintsOption(probe)
+		}
+	}
+	return len(probe.SourceLocations) > 0
+}
+
+// withUserConstraints scopes user options to this instruction. An explicit
+// SourceMap.Location option replaces the automatically captured callsite;
+// ordinary constraints continue to compose with it.
+func withUserConstraints(instr targetpkg.Instruction, opts ...llb.ConstraintsOpt) targetpkg.Instruction {
+	if instr == nil || len(opts) == 0 {
+		return instr
+	}
+	return targetpkg.InstructionFunc(func(ctx context.Context, s *targetpkg.State) error {
+		prev := s.Constraints
+		next := append([]llb.ConstraintsOpt(nil), prev...)
+		if constraintsHaveSourceLocations(opts) {
+			next = append(next, clearSourceLocationsOpt{})
+		}
+		next = append(next, opts...)
+		s.Constraints = next
+		defer func() { s.Constraints = prev }()
+		return instr.Apply(ctx, s)
+	})
+}
+
+// withUserLocation is the Starlark-facing replacement form of Lumet's
+// additive WithLocation helper.
+func withUserLocation(instr targetpkg.Instruction, sm *llb.SourceMap, ranges ...parser.Range) targetpkg.Instruction {
+	if instr == nil || sm == nil || len(ranges) == 0 {
+		return instr
+	}
+	locs := make([]*pb.Range, 0, len(ranges))
+	for _, r := range ranges {
+		locs = append(locs, &pb.Range{
+			Start: &pb.Position{Line: int32(r.Start.Line), Character: int32(r.Start.Character)},
+			End:   &pb.Position{Line: int32(r.End.Line), Character: int32(r.End.Character)},
+		})
+	}
+	return withUserConstraints(instr, sm.Location(locs))
+}
+
+// Capture the Starlark caller while the generated builtin still has access to
+// its thread, then attach BuildKit source-location constraints to instructions.
+func init() {
+	starlarkrt.RegisterCallSiteHook(func(thread *starlark.Thread, value any) (any, bool) {
+		instr, ok := value.(targetpkg.Instruction)
+		if !ok || instr == nil {
+			return value, false
+		}
+		pos, ok := starlarkrt.CallerPosition(thread)
+		if !ok {
+			return value, false
+		}
+		filename := pos.Filename()
+		if filename == "" || filename == "<invalid>" {
+			return value, false
+		}
+		startColumn := pos.Col - 1 // Starlark is one-based; BuildKit is zero-based.
+		if startColumn < 0 {
+			startColumn = 0
+		}
+		endColumn := pos.Col
+		if endColumn <= startColumn {
+			endColumn = startColumn + 1
+		}
+		sourceMap := llb.NewSourceMap(nil, filename, "starlark", nil)
+		location := sourceMap.Location([]*pb.Range{{
+			Start: &pb.Position{Line: pos.Line, Character: startColumn},
+			End:   &pb.Position{Line: pos.Line, Character: endColumn},
+		}})
+		return targetpkg.WithConstraints(instr, defaultSourceLocationOpt{option: location}), true
+	})
+}

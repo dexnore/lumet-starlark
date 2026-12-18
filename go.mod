@@ -2,13 +2,15 @@ module github.com/ep0ll/lumet-starlark
 
 go 1.27
 
+toolchain go1.27.5
+
 require (
 	ant-lang.org v0.6.0
 	github.com/containerd/containerd/v2 v2.4.2
 	github.com/containerd/errdefs v1.0.0
 	github.com/containerd/platforms v1.0.0-rc.5
 	github.com/dexnore/dexfile v0.0.0-20251127160521-bf646b585160
-	github.com/ep0ll/lumet v0.0.0-20261212121519-d9e0ce2d038d
+	github.com/ep0ll/lumet v0.0.0-20261215140626-2dc3be0e6e88
 	github.com/distribution/reference v0.6.0
 	github.com/docker/go-units v0.5.0
 	github.com/mitchellh/hashstructure/v2 v2.0.2

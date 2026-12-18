@@ -56,9 +56,10 @@ type ParamModel struct {
 
 // ResultModel describes one Go function or method return value.
 type ResultModel struct {
-	VarName string
-	TypeStr string
-	IsError bool
+	VarName       string
+	TypeStr       string
+	IsError       bool
+	IsInstruction bool
 }
 
 // CallModel describes a Go function or method signature and body generation details.

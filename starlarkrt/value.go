@@ -13,6 +13,7 @@ import (
 	"github.com/stoewer/go-strcase"
 	startime "go.starlark.net/lib/time"
 	"go.starlark.net/starlark"
+	"go.starlark.net/syntax"
 )
 
 // Wrapper is implemented by generated and external Go value wrappers exposed to Starlark.
@@ -38,6 +39,55 @@ func ContextFromThread(thread *starlark.Thread) context.Context {
 		}
 	}
 	return context.Background()
+}
+
+// CallSiteHook can transform a Go value using the Starlark builtin's caller
+// frame. It returns handled=false when the value is not relevant to the hook.
+type CallSiteHook func(thread *starlark.Thread, value any) (transformed any, handled bool)
+
+var (
+	callSiteHooksMu sync.RWMutex
+	callSiteHooks   []CallSiteHook
+)
+
+// RegisterCallSiteHook registers a value transformer invoked by FromGoAt.
+// Hooks should be registered during package initialization and must be safe for
+// concurrent Starlark evaluations.
+func RegisterCallSiteHook(hook CallSiteHook) {
+	if hook == nil {
+		return
+	}
+	callSiteHooksMu.Lock()
+	callSiteHooks = append(callSiteHooks, hook)
+	callSiteHooksMu.Unlock()
+}
+
+// FromGoAt converts a Go value to Starlark after applying registered
+// call-site-aware transformations. The caller frame is still available here,
+// while the generated builtin is executing on the Starlark thread.
+func FromGoAt(thread *starlark.Thread, value any) starlark.Value {
+	if thread != nil && value != nil {
+		callSiteHooksMu.RLock()
+		hooks := slices.Clone(callSiteHooks)
+		callSiteHooksMu.RUnlock()
+		for _, hook := range hooks {
+			if transformed, handled := hook(thread, value); handled {
+				value = transformed
+			}
+		}
+	}
+	return FromGo(value)
+}
+
+// CallerPosition returns the current Starlark caller's source position.
+// Depth zero is the generated Go builtin itself; depth one is the Starlark
+// frame that invoked it.
+func CallerPosition(thread *starlark.Thread) (syntax.Position, bool) {
+	if thread == nil || thread.CallStackDepth() < 2 {
+		return syntax.Position{}, false
+	}
+	pos := thread.CallFrame(1).Pos
+	return pos, pos.IsValid() && pos.Line > 0
 }
 
 var (
