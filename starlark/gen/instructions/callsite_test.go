@@ -71,7 +71,7 @@ func TestStarlarkInstructionSourceLocationCanBeOverridden(t *testing.T) {
 instr = with_location(
     workdir("/app"),
     sm,
-    [{"Start": {"Line": 77, "Character": 2}, "End": {"Line": 77, "Character": 8}}],
+    {"start": {"line": 77, "character": 2}, "end": {"line": 77, "character": 8}},
 )
 `,
 		globals,
@@ -111,7 +111,7 @@ instr = with_location(
 		}
 	}
 	if !foundOverride {
-		t.Fatalf("expected override.star line 77, got source infos %#v and locations %#v", def.Source.Infos, def.Source.Locations)
+		t.Fatalf("expected override.star line 77, got source infos %+v and locations %+v", def.Source.Infos, def.Source.Locations)
 	}
 	for _, source := range def.Source.Infos {
 		if source.Filename == "build.star" {
@@ -132,7 +132,7 @@ func TestStarlarkWithConstraintsCanOverrideSourceLocation(t *testing.T) {
 		"build.star",
 		`sm = new_source_map(None, "constraints-override.star", "starlark", b"")
 location = sm.location([
-    {"Start": {"Line": 88, "Character": 3}, "End": {"Line": 88, "Character": 9}},
+    {"start": {"line": 88, "character": 3}, "end": {"line": 88, "character": 9}},
 ])
 instr = with_constraints(workdir("/app"), location)
 `,
