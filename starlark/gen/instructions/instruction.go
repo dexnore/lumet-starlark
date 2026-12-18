@@ -5,8 +5,8 @@ package instructions
 import (
 	"context"
 	"fmt"
-	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/buildkit/frontend/dockerfile/parser"
 	"go.starlark.net/starlark"

@@ -5,8 +5,8 @@ package localoutput
 import (
 	"context"
 	"fmt"
-	targetpkg "github.com/ep0ll/lumet/context/localoutput"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	targetpkg "github.com/ep0ll/lumet/context/localoutput"
 	"github.com/moby/buildkit/client/llb"
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"

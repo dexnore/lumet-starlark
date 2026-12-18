@@ -5,8 +5,8 @@ package lumet
 import (
 	"context"
 	"fmt"
-	targetpkg "github.com/ep0ll/lumet/context/lumet"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	targetpkg "github.com/ep0ll/lumet/context/lumet"
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/buildkit/frontend/gateway/client"
 	"github.com/moby/buildkit/solver/pb"

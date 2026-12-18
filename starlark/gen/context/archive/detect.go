@@ -4,8 +4,8 @@ package archive
 
 import (
 	"fmt"
-	targetpkg "github.com/ep0ll/lumet/context/archive"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	targetpkg "github.com/ep0ll/lumet/context/archive"
 	"go.starlark.net/starlark"
 )
 

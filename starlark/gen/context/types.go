@@ -5,11 +5,11 @@ package context
 import (
 	"context"
 	"fmt"
+	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	targetpkg "github.com/ep0ll/lumet/context"
 	"github.com/ep0ll/lumet/context/loader"
 	"github.com/ep0ll/lumet/context/lumet"
 	"github.com/ep0ll/lumet/context/namedcontext"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"github.com/moby/buildkit/client/llb"
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"

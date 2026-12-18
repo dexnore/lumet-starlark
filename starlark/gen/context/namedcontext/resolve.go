@@ -4,10 +4,10 @@ package namedcontext
 
 import (
 	"fmt"
+	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"github.com/ep0ll/lumet/context/loader"
 	targetpkg "github.com/ep0ll/lumet/context/namedcontext"
 	"github.com/ep0ll/lumet/frontend"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"go.starlark.net/starlark"
 )
 

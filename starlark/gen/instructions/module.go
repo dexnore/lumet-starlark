@@ -3,14 +3,15 @@
 package instructions
 
 import (
+	"go.starlark.net/starlark"
+	"go.starlark.net/starlarkstruct"
+
 	"context"
-	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/buildkit/frontend/dockerfile/parser"
 	"github.com/moby/buildkit/solver/pb"
-	"go.starlark.net/starlark"
-	"go.starlark.net/starlarkstruct"
 )
 
 // Module exposes the github.com/ep0ll/lumet/instructions package symbols to Starlark.
@@ -94,6 +95,7 @@ func init() {
 		if filename == "" || filename == "<invalid>" {
 			return value, false
 		}
+
 		startColumn := pos.Col - 1 // Starlark is one-based; BuildKit is zero-based.
 		if startColumn < 0 {
 			startColumn = 0

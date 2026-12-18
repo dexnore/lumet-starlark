@@ -5,8 +5,8 @@ package instructions
 import (
 	"context"
 	"fmt"
-	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/buildkit/frontend/dockerfile/shell"
 	"github.com/moby/buildkit/frontend/gateway/client"
@@ -988,23 +988,23 @@ func ctor_State(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		"ssh??", &sv_f30,
 		"prefix_platform??", &sv_f31,
 		"cmd_index??", &sv_f32,
-		"cmd_total??", &sv_f33,
-		"cmd_is_on_build??", &sv_f34,
-		"workdir_set??", &sv_f35,
-		"cmd_set??", &sv_f36,
-		"entrypoint_set??", &sv_f37,
-		"healthcheck_set??", &sv_f38,
-		"on_build_hooks??", &sv_f39,
-		"disable_onbuild??", &sv_f40,
-		"on_build_parser??", &sv_f41,
-		"git_advice??", &sv_f42,
-		"git_debug_commands??", &sv_f43,
-		"shell_lex??", &sv_f44,
-		"context_resolver??", &sv_f45,
-		"image_meta_resolver??", &sv_f46,
-		"gateway_client??", &sv_f47,
-		"writer??", &sv_f48,
-		"constraints??", &sv_f49,
+		"constraints??", &sv_f33,
+		"cmd_total??", &sv_f34,
+		"cmd_is_on_build??", &sv_f35,
+		"workdir_set??", &sv_f36,
+		"cmd_set??", &sv_f37,
+		"entrypoint_set??", &sv_f38,
+		"healthcheck_set??", &sv_f39,
+		"on_build_hooks??", &sv_f40,
+		"disable_onbuild??", &sv_f41,
+		"on_build_parser??", &sv_f42,
+		"git_advice??", &sv_f43,
+		"git_debug_commands??", &sv_f44,
+		"shell_lex??", &sv_f45,
+		"context_resolver??", &sv_f46,
+		"image_meta_resolver??", &sv_f47,
+		"gateway_client??", &sv_f48,
+		"writer??", &sv_f49,
 	); err != nil {
 		return nil, err
 	}
@@ -1240,123 +1240,123 @@ func ctor_State(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 		v.CmdIndex = fv
 	}
 	if sv_f33 != nil {
-		fv, err := starlarkrt.UnpackAs[int](thread, sv_f33)
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, sv_f33)
+		if err != nil {
+			return nil, fmt.Errorf("%s: field constraints: %w", b.Name(), err)
+		}
+		v.Constraints = fv
+	}
+	if sv_f34 != nil {
+		fv, err := starlarkrt.UnpackAs[int](thread, sv_f34)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field cmd_total: %w", b.Name(), err)
 		}
 		v.CmdTotal = fv
 	}
-	if sv_f34 != nil {
-		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f34)
+	if sv_f35 != nil {
+		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f35)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field cmd_is_on_build: %w", b.Name(), err)
 		}
 		v.CmdIsOnBuild = fv
 	}
-	if sv_f35 != nil {
-		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f35)
+	if sv_f36 != nil {
+		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f36)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field workdir_set: %w", b.Name(), err)
 		}
 		v.WorkdirSet = fv
 	}
-	if sv_f36 != nil {
-		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f36)
+	if sv_f37 != nil {
+		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f37)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field cmd_set: %w", b.Name(), err)
 		}
 		v.CmdSet = fv
 	}
-	if sv_f37 != nil {
-		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f37)
+	if sv_f38 != nil {
+		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f38)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field entrypoint_set: %w", b.Name(), err)
 		}
 		v.EntrypointSet = fv
 	}
-	if sv_f38 != nil {
-		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f38)
+	if sv_f39 != nil {
+		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f39)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field healthcheck_set: %w", b.Name(), err)
 		}
 		v.HealthcheckSet = fv
 	}
-	if sv_f39 != nil {
-		fv, err := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, sv_f39)
+	if sv_f40 != nil {
+		fv, err := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, sv_f40)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field on_build_hooks: %w", b.Name(), err)
 		}
 		v.OnBuildHooks = fv
 	}
-	if sv_f40 != nil {
-		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f40)
+	if sv_f41 != nil {
+		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f41)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field disable_onbuild: %w", b.Name(), err)
 		}
 		v.DisableOnbuild = fv
 	}
-	if sv_f41 != nil {
-		fv, err := starlarkrt.UnpackAs[targetpkg.OnBuildParser](thread, sv_f41)
+	if sv_f42 != nil {
+		fv, err := starlarkrt.UnpackAs[targetpkg.OnBuildParser](thread, sv_f42)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field on_build_parser: %w", b.Name(), err)
 		}
 		v.OnBuildParser = fv
 	}
-	if sv_f42 != nil {
-		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f42)
+	if sv_f43 != nil {
+		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f43)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field git_advice: %w", b.Name(), err)
 		}
 		v.GitAdvice = fv
 	}
-	if sv_f43 != nil {
-		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f43)
+	if sv_f44 != nil {
+		fv, err := starlarkrt.UnpackAs[bool](thread, sv_f44)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field git_debug_commands: %w", b.Name(), err)
 		}
 		v.GitDebugCommands = fv
 	}
-	if sv_f44 != nil {
-		fv, err := starlarkrt.UnpackAs[*shell.Lex](thread, sv_f44)
+	if sv_f45 != nil {
+		fv, err := starlarkrt.UnpackAs[*shell.Lex](thread, sv_f45)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field shell_lex: %w", b.Name(), err)
 		}
 		v.ShellLex = fv
 	}
-	if sv_f45 != nil {
-		fv, err := starlarkrt.UnpackAs[targetpkg.ContextResolver](thread, sv_f45)
+	if sv_f46 != nil {
+		fv, err := starlarkrt.UnpackAs[targetpkg.ContextResolver](thread, sv_f46)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field context_resolver: %w", b.Name(), err)
 		}
 		v.ContextResolver = fv
 	}
-	if sv_f46 != nil {
-		fv, err := starlarkrt.UnpackAs[targetpkg.ImageMetaResolver](thread, sv_f46)
+	if sv_f47 != nil {
+		fv, err := starlarkrt.UnpackAs[targetpkg.ImageMetaResolver](thread, sv_f47)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field image_meta_resolver: %w", b.Name(), err)
 		}
 		v.ImageMetaResolver = fv
 	}
-	if sv_f47 != nil {
-		fv, err := starlarkrt.UnpackAs[client.Client](thread, sv_f47)
+	if sv_f48 != nil {
+		fv, err := starlarkrt.UnpackAs[client.Client](thread, sv_f48)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field gateway_client: %w", b.Name(), err)
 		}
 		v.GatewayClient = fv
 	}
-	if sv_f48 != nil {
-		fv, err := starlarkrt.UnpackAs[io.Writer](thread, sv_f48)
+	if sv_f49 != nil {
+		fv, err := starlarkrt.UnpackAs[io.Writer](thread, sv_f49)
 		if err != nil {
 			return nil, fmt.Errorf("%s: field writer: %w", b.Name(), err)
 		}
 		v.Writer = fv
-	}
-	if sv_f49 != nil {
-		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, sv_f49)
-		if err != nil {
-			return nil, fmt.Errorf("%s: field constraints: %w", b.Name(), err)
-		}
-		v.Constraints = fv
 	}
 	return newWrap_State(v), nil
 }
@@ -1460,6 +1460,8 @@ func (w *Wrap_State) Attr(name string) (starlark.Value, error) {
 		return starlarkrt.FromGo(w.Val.PrefixPlatform), nil
 	case "cmd_index":
 		return starlarkrt.FromGo(w.Val.CmdIndex), nil
+	case "constraints":
+		return starlarkrt.FromGo(w.Val.Constraints), nil
 	case "cmd_total":
 		return starlarkrt.FromGo(w.Val.CmdTotal), nil
 	case "cmd_is_on_build":
@@ -1492,8 +1494,6 @@ func (w *Wrap_State) Attr(name string) (starlark.Value, error) {
 		return starlarkrt.FromGo(w.Val.GatewayClient), nil
 	case "writer":
 		return starlarkrt.FromGo(w.Val.Writer), nil
-	case "constraints":
-		return starlarkrt.FromGo(w.Val.Constraints), nil
 	case "add_stage":
 		return starlark.NewBuiltin("add_stage", w.m_State_AddStage), nil
 	case "clone":
@@ -1562,6 +1562,7 @@ func (w *Wrap_State) AttrNames() []string {
 		"ssh",
 		"prefix_platform",
 		"cmd_index",
+		"constraints",
 		"cmd_total",
 		"cmd_is_on_build",
 		"workdir_set",
@@ -1578,7 +1579,6 @@ func (w *Wrap_State) AttrNames() []string {
 		"image_meta_resolver",
 		"gateway_client",
 		"writer",
-		"constraints",
 		"add_stage",
 		"clone",
 		"commit_history",
@@ -1835,6 +1835,13 @@ func (w *Wrap_State) SetField(name string, val starlark.Value) error {
 		}
 		w.Val.CmdIndex = fv
 		return nil
+	case "constraints":
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](nil, val)
+		if err != nil {
+			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
+		}
+		w.Val.Constraints = fv
+		return nil
 	case "cmd_total":
 		fv, err := starlarkrt.UnpackAs[int](nil, val)
 		if err != nil {
@@ -1946,13 +1953,6 @@ func (w *Wrap_State) SetField(name string, val starlark.Value) error {
 			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
 		}
 		w.Val.Writer = fv
-		return nil
-	case "constraints":
-		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](nil, val)
-		if err != nil {
-			return fmt.Errorf("%s.%s: %w", w.Type(), name, err)
-		}
-		w.Val.Constraints = fv
 		return nil
 	default:
 		return starlark.NoSuchAttrError(fmt.Sprintf("%s has no .%s field", w.Type(), name))

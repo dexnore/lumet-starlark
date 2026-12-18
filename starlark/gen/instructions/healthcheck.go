@@ -4,9 +4,9 @@ package instructions
 
 import (
 	"fmt"
+	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet/instructions/healthcheck"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"go.starlark.net/starlark"
 )
 
