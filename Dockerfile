@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:latest
 
 ARG GO_VERSION=1.27
-ARG ALPINE_VERSION=3.21
+ARG ALPINE_VERSION=3.25
 ARG XX_VERSION=1.6.1
 
 # xx is a helper for cross-compilation
