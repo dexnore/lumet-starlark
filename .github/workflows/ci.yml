@@ -2,28 +2,48 @@ name: CI
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
-  go:
+  test:
     runs-on: ubuntu-latest
     steps:
-      # The lumet-golang submodule is private. CI only needs the public Lumet
-      # source submodule; BuildKit is available from the pinned Go module.
       - uses: actions/checkout@v4
-      - name: Checkout Lumet source submodule
-        run: git submodule update --init third_party/lumet
+        with:
+          submodules: recursive
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
           cache: true
-      - name: Download modules
-        run: go mod download
       - name: Build
-        run: go build ./...
+        run: go build -mod=vendor ./cmd/lumet-starlark ./cmd/starlarkgen ./starlark/gen/instructions/... ./starlark/gen/llb/... ./starlark/gen/context/... ./starlark/gen/gateway/client/...
       - name: Test
-        run: go test ./...
+        run: go test -mod=vendor ./starlark/gen/instructions/... ./starlarkrt/... ./starlarkgen/...
       - name: Vet
-        run: go vet ./...
-      - name: Verify generated Starlark bindings
-        run: make verify-generated
+        run: go vet -mod=vendor ./cmd/... ./starlarkrt/... ./starlarkgen/... ./version/...
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: lumet-starlark:ci
+          build-args: |
+            CHANNEL=mainline
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

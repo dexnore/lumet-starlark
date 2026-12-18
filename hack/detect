@@ -1,16 +1,29 @@
 #!/usr/bin/env bash
-set -euo pipefail
 
-CHANNEL="${1:-}"
-if [[ -n "$CHANNEL" ]]; then
-  echo "$CHANNEL"
-  exit 0
+usage() {
+  echo "./detect channel"
+  exit 1
+}
+
+if [ "$#" == 0 ]; then
+  usage
 fi
 
-if git describe --tags --exact-match >/dev/null 2>&1; then
-  git describe --tags --exact-match
-elif git describe --tags --always >/dev/null 2>&1; then
-  git describe --tags --always
-else
-  echo "0.0.0+unknown"
+channel=$1
+suffix=""
+
+if [ "$channel" == "mainline" ]; then
+  channel=""
 fi
+
+if [ -n "$channel" ]; then
+  suffix="-$channel"
+fi
+
+name=$(git describe --always --tags --match "lumet-starlark/[0-9]*$suffix")
+
+if [[ ! "$name" =~ "lumet-starlark" ]]; then
+  name=${name}$suffix
+fi
+
+echo -n "$name"
