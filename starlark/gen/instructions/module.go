@@ -21,22 +21,20 @@ var Module = &starlarkstruct.Module{
 
 var postInits []func()
 
-// defaultSourceLocationOpt applies the generated callsite only when the
+// defaultSourceLocationInstruction applies the generated callsite only when the
 // instruction has not already received an explicit source location.
-type defaultSourceLocationOpt struct {
-	option llb.ConstraintsOpt
+type defaultSourceLocationInstruction struct {
+	instr    targetpkg.Instruction
+	location llb.ConstraintsOpt
 }
 
-func (o defaultSourceLocationOpt) SetConstraintsOption(c *llb.Constraints) {
-	if len(c.SourceLocations) == 0 && o.option != nil {
-		o.option.SetConstraintsOption(c)
+func (d defaultSourceLocationInstruction) Apply(ctx context.Context, s *targetpkg.State) error {
+	if !constraintsHaveSourceLocations(s.Constraints) && d.location != nil {
+		prev := s.Constraints
+		s.Constraints = append(append([]llb.ConstraintsOpt(nil), prev...), d.location)
+		defer func() { s.Constraints = prev }()
 	}
-}
-
-type clearSourceLocationsOpt struct{}
-
-func (clearSourceLocationsOpt) SetConstraintsOption(c *llb.Constraints) {
-	c.SourceLocations = nil
+	return d.instr.Apply(ctx, s)
 }
 
 func constraintsHaveSourceLocations(opts []llb.ConstraintsOpt) bool {
@@ -56,17 +54,12 @@ func withUserConstraints(instr targetpkg.Instruction, opts ...llb.ConstraintsOpt
 	if instr == nil || len(opts) == 0 {
 		return instr
 	}
-	return targetpkg.InstructionFunc(func(ctx context.Context, s *targetpkg.State) error {
-		prev := s.Constraints
-		next := append([]llb.ConstraintsOpt(nil), prev...)
-		if constraintsHaveSourceLocations(opts) {
-			next = append(next, clearSourceLocationsOpt{})
+	if constraintsHaveSourceLocations(opts) {
+		if d, ok := instr.(defaultSourceLocationInstruction); ok {
+			instr = d.instr
 		}
-		next = append(next, opts...)
-		s.Constraints = next
-		defer func() { s.Constraints = prev }()
-		return instr.Apply(ctx, s)
-	})
+	}
+	return targetpkg.WithConstraints(instr, opts...)
 }
 
 // withUserLocation is the Starlark-facing replacement form of Lumet's
@@ -114,6 +107,6 @@ func init() {
 			Start: &pb.Position{Line: pos.Line, Character: startColumn},
 			End:   &pb.Position{Line: pos.Line, Character: endColumn},
 		}})
-		return targetpkg.WithConstraints(instr, defaultSourceLocationOpt{option: location}), true
+		return defaultSourceLocationInstruction{instr: instr, location: location}, true
 	})
 }
