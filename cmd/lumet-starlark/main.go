@@ -1,11 +1,13 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"fmt"
 	"os"
 	"path/filepath"
 
+	targetpkg "github.com/ep0ll/lumet/instructions"
 	contextgen "github.com/ep0ll/lumet-starlark/starlark/gen/context"
 	gatewayclientgen "github.com/ep0ll/lumet-starlark/starlark/gen/gateway/client"
 	instructionsgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions"
@@ -13,7 +15,10 @@ import (
 	imagemetaresolvergen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/imagemetaresolver"
 	llbbuildgen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/llbbuild"
 	sourceresolvergen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/sourceresolver"
+	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"github.com/ep0ll/lumet-starlark/version"
+	"github.com/moby/buildkit/frontend/gateway/client"
+	"github.com/moby/buildkit/frontend/gateway/grpcclient"
 	"go.starlark.net/starlark"
 )
 
@@ -40,9 +45,6 @@ func newLoader(baseDir string) func(thread *starlark.Thread, module string) (sta
 		if cached, ok := cache[path]; ok {
 			return cached, nil
 		}
-		if cached := cache[path]; cached != nil {
-			return cached, nil
-		}
 		data, err := os.ReadFile(path)
 		if err != nil {
 			return nil, err
@@ -52,6 +54,9 @@ func newLoader(baseDir string) func(thread *starlark.Thread, module string) (sta
 			Load:  newLoader(filepath.Dir(path)),
 			Print: thread.Print,
 		}
+		if ctx := starlarkrt.ContextFromThread(thread); ctx != nil {
+			starlarkrt.ThreadWithContext(subThread, ctx)
+		}
 		globals, err := starlark.ExecFile(subThread, path, data, predeclared())
 		if err != nil {
 			return nil, err
@@ -59,6 +64,63 @@ func newLoader(baseDir string) func(thread *starlark.Thread, module string) (sta
 		cache[path] = globals
 		return globals, nil
 	}
+}
+
+func build(ctx context.Context, c client.Client) (*client.Result, error) {
+	opts := c.BuildOpts().Opts
+	filename := opts["filename"]
+	if filename == "" {
+		filename = "main.py"
+	}
+
+	absFile, err := filepath.Abs(filename)
+	if err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(absFile)
+	if err != nil {
+		return nil, err
+	}
+
+	thread := &starlark.Thread{
+		Name: absFile,
+		Load: newLoader(filepath.Dir(absFile)),
+		Print: func(_ *starlark.Thread, msg string) {
+			fmt.Println(msg)
+		},
+	}
+	starlarkrt.ThreadWithContext(thread, ctx)
+
+	globals, err := starlark.ExecFile(thread, absFile, data, predeclared())
+	if err != nil {
+		return nil, err
+	}
+
+	fn, ok := globals["main"]
+	if !ok {
+		return nil, fmt.Errorf("%s: missing main() entrypoint", filename)
+	}
+
+	res, err := starlark.Call(thread, fn, starlark.Tuple{starlarkrt.FromGo(c)}, nil)
+	if err != nil {
+		return nil, fmt.Errorf("%s: main: %w", filename, err)
+	}
+
+	if r, err := starlarkrt.UnpackAs[*client.Result](thread, res); err == nil && r != nil {
+		return r, nil
+	}
+
+	if state, err := starlarkrt.UnpackAs[*targetpkg.State](thread, res); err == nil && state != nil {
+		def, err := state.LLB.Marshal(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return c.Solve(ctx, client.SolveRequest{
+			Definition: def.ToPB(),
+		})
+	}
+
+	return nil, fmt.Errorf("%s: main() must return *client.Result or *instructions.State", filename)
 }
 
 func main() {
@@ -79,8 +141,10 @@ func main() {
 		file = flag.Arg(0)
 	}
 	if file == "" {
-		fmt.Fprintln(os.Stderr, "usage: lumet-starlark [-file] <path/to/main.py>")
-		os.Exit(2)
+		if err := grpcclient.RunFromEnvironment(context.Background(), build); err != nil {
+			panic(err)
+		}
+		return
 	}
 
 	absFile, err := filepath.Abs(file)
