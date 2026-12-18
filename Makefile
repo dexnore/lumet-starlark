@@ -11,8 +11,12 @@ generate: generate-starlark
 
 generate-starlark:
 	test -d "$(BUILDKIT_DIR)/client/llb"
+	test -d "$(BUILDKIT_DIR)/frontend/gateway/client"
+	test -d "$(BUILDKIT_DIR)/frontend/gateway/container"
 	test -d "$(LUMET_DIR)/instructions"
 	go run ./cmd/starlarkgen -src "$(BUILDKIT_DIR)" -pkg ./client/llb/... -base github.com/moby/buildkit/client/llb -out "$(STARLARK_DIR)/llb"
+	go run ./cmd/starlarkgen -src "$(BUILDKIT_DIR)" -pkg ./frontend/gateway/client/... -base github.com/moby/buildkit/frontend/gateway/client -out "$(STARLARK_DIR)/gateway/client"
+	go run ./cmd/starlarkgen -src "$(BUILDKIT_DIR)" -pkg ./frontend/gateway/container/... -base github.com/moby/buildkit/frontend/gateway/container -out "$(STARLARK_DIR)/gateway/container"
 	go run ./cmd/starlarkgen -src "$(LUMET_DIR)" -pkg ./instructions/... -base github.com/ep0ll/lumet/instructions -out "$(STARLARK_DIR)/instructions"
 	go run ./cmd/starlarkgen -src "$(LUMET_DIR)" -pkg ./context/... -base github.com/ep0ll/lumet/context -out "$(STARLARK_DIR)/context"
 

@@ -124,10 +124,10 @@ func init() {
 			endColumn = startColumn + 1
 		}
 		sourceMap := llb.NewSourceMap(nil, filename, "starlark", nil)
-		location := sourceMap.Location([]*pb.Range{{
+		location := sourceMap.Location([]*pb.Range{ {
 			Start: &pb.Position{Line: pos.Line, Character: startColumn},
 			End:   &pb.Position{Line: pos.Line, Character: endColumn},
-		}})
+		} })
 		return defaultSourceLocationInstruction{instr: instr, location: location}, true
 	})
 }
