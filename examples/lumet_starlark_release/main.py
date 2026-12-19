@@ -1,33 +1,17 @@
-####syntax=ep0ll/lumet-starlark@sha256:5f39d810e6bba64ae0fffb6ce4307c3a4222f2e6ad5063fae770e81af6687367
-
 """Entrypoint mirroring the lumet-starlark Dockerfile release build.
 
-Expects predeclared modules: instructions, client.
+Expects predeclared modules: llb, client.
 """
 
-load(
-    "stages.star",
-    "base_instructions",
-    "build_instructions",
-    "release_instructions",
-    "version_instructions",
-    "xx_instructions",
-)
+load("stages.star", "build_release")
 
 def main(c = None):
-    """Builds the lumet-starlark release stage and optionally solves it."""
-    steps = []
-    steps.extend(xx_instructions(instructions))
-    steps.extend(base_instructions(instructions))
-    steps.extend(version_instructions(instructions))
-    steps.extend(build_instructions(instructions))
-    steps.extend(release_instructions(instructions))
-
-    stage = instructions.build_stage(steps)
+    """Builds the lumet-starlark release stage and solves it."""
+    release, _labels = build_release(llb)
     if c == None:
-        return stage
+        return release
 
-    defn = stage.llb.marshal()
+    defn = release.marshal()
     return c.solve({
         "definition": defn.to_pb(),
     })

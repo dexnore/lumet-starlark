@@ -5,7 +5,9 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
+	"strings"
 
 	"github.com/ep0ll/lumet-starlark/frontend"
 	contextgen "github.com/ep0ll/lumet-starlark/starlark/gen/context"
@@ -36,12 +38,21 @@ func predeclared() starlark.StringDict {
 func newLoader(baseDir string, readFile frontend.ReadFileFunc) func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
 	cache := map[string]starlark.StringDict{}
 	return func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
-		path := module
-		if !filepath.IsAbs(path) {
-			path = filepath.Join(baseDir, module)
+		var resolvedPath string
+		if readFile != nil {
+			if strings.HasPrefix(module, "/") {
+				resolvedPath = strings.TrimPrefix(path.Clean(module), "/")
+			} else {
+				resolvedPath = strings.TrimPrefix(path.Clean(path.Join(baseDir, module)), "/")
+			}
+		} else {
+			resolvedPath = module
+			if !filepath.IsAbs(resolvedPath) {
+				resolvedPath = filepath.Join(baseDir, module)
+			}
+			resolvedPath = filepath.Clean(resolvedPath)
 		}
-		path = filepath.Clean(path)
-		if cached, ok := cache[path]; ok {
+		if cached, ok := cache[resolvedPath]; ok {
 			return cached, nil
 		}
 		ctx := starlarkrt.ContextFromThread(thread)
@@ -53,34 +64,42 @@ func newLoader(baseDir string, readFile frontend.ReadFileFunc) func(thread *star
 			err  error
 		)
 		if readFile != nil {
-			data, err = readFile(ctx, path)
+			data, err = readFile(ctx, resolvedPath)
 		} else {
-			data, err = os.ReadFile(path)
+			data, err = os.ReadFile(resolvedPath)
 		}
 		if err != nil {
 			return nil, err
 		}
+		nextBase := filepath.Dir(resolvedPath)
+		if readFile != nil {
+			nextBase = path.Dir(resolvedPath)
+		}
 		subThread := &starlark.Thread{
-			Name:  path,
-			Load:  newLoader(filepath.Dir(path), readFile),
+			Name:  resolvedPath,
+			Load:  newLoader(nextBase, readFile),
 			Print: thread.Print,
 		}
 		if ctx := starlarkrt.ContextFromThread(thread); ctx != nil {
 			starlarkrt.ThreadWithContext(subThread, ctx)
 		}
-		globals, err := starlark.ExecFile(subThread, path, data, predeclared())
+		globals, err := starlark.ExecFile(subThread, resolvedPath, data, predeclared())
 		if err != nil {
 			return nil, err
 		}
-		cache[path] = globals
+		cache[resolvedPath] = globals
 		return globals, nil
 	}
 }
 
 func evalFile(ctx context.Context, filename string, data []byte, readFile frontend.ReadFileFunc) (*starlark.Thread, starlark.StringDict, error) {
+	baseDir := filepath.Dir(filename)
+	if readFile != nil {
+		baseDir = path.Dir(filename)
+	}
 	thread := &starlark.Thread{
 		Name: filename,
-		Load: newLoader(filepath.Dir(filename), readFile),
+		Load: newLoader(baseDir, readFile),
 		Print: func(_ *starlark.Thread, msg string) {
 			fmt.Println(msg)
 		},

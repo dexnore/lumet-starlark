@@ -3,6 +3,8 @@ package frontend
 import (
 	"context"
 	"fmt"
+	"path"
+	"strings"
 
 	"github.com/ep0ll/lumet-starlark/errtrace"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
@@ -24,19 +26,32 @@ type ReadFileFunc func(ctx context.Context, filename string) ([]byte, error)
 // EvalFunc executes a Starlark entrypoint file and returns its globals.
 type EvalFunc func(ctx context.Context, filename string, data []byte, readFile ReadFileFunc) (*starlark.Thread, starlark.StringDict, error)
 
+func cleanSnapshotPath(name string) (string, error) {
+	cleaned := strings.TrimPrefix(path.Clean("/"+name), "/")
+	if cleaned == "" || cleaned == "." {
+		return "", fmt.Errorf("invalid filename %q", name)
+	}
+	return cleaned, nil
+}
+
 // BuildFunc returns a BuildKit gwclient.BuildFunc wired through lumet's
 // builder, gateway, solver, and lumet-starlark's errtrace error wrapper.
 func BuildFunc(eval EvalFunc) gwclient.BuildFunc {
 	return builder.NewBuildFunc(func(ctx context.Context, c frontend.Client) (*gwclient.Result, error) {
 		opts := c.BuildOpts().Opts
-		filename := opts["filename"]
-		if filename == "" {
-			filename = "main.py"
+		rawFilename := opts["filename"]
+		if rawFilename == "" {
+			rawFilename = "main.py"
+		}
+		filename, err := cleanSnapshotPath(rawFilename)
+		if err != nil {
+			return nil, err
 		}
 
+		sessionID, _ := c.GetLocalSession("dockerfile")
 		st := llb.Local("dockerfile",
 			llb.SharedKeyHint("dockerfile"),
-			llb.SessionID(c.BuildOpts().SessionID),
+			llb.SessionID(sessionID),
 			llb.WithCustomName("[internal] load starlark definition from dockerfile"),
 		)
 		def, err := st.Marshal(ctx)
@@ -55,9 +70,17 @@ func BuildFunc(eval EvalFunc) gwclient.BuildFunc {
 		}
 
 		readFile := func(ctx context.Context, name string) ([]byte, error) {
-			return ref.ReadFile(ctx, gwclient.ReadRequest{
-				Filename: name,
+			cleanName, err := cleanSnapshotPath(name)
+			if err != nil {
+				return nil, err
+			}
+			data, err := ref.ReadFile(ctx, gwclient.ReadRequest{
+				Filename: cleanName,
 			})
+			if err != nil {
+				return nil, fmt.Errorf("failed to read %q from local dockerfile context: %w", cleanName, err)
+			}
+			return data, nil
 		}
 
 		data, err := readFile(ctx, filename)
@@ -123,7 +146,17 @@ func runMain(ctx context.Context, c frontend.Client, src *Source, filename strin
 		})
 	}
 
-	return nil, fmt.Errorf("%s: main() must return *client.Result or *instructions.State", src.Sources().Filename)
+	if st, err := starlarkrt.UnpackAs[llb.State](thread, res); err == nil {
+		def, err := st.Marshal(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return c.Solve(ctx, gwclient.SolveRequest{
+			Definition: def.ToPB(),
+		})
+	}
+
+	return nil, fmt.Errorf("%s: main() must return *client.Result, *instructions.State, or llb.State", src.Sources().Filename)
 }
 
 func wrapEvalError(err error, sm *llb.SourceMap, thread *starlark.Thread) error {
