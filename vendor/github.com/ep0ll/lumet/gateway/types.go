@@ -4,60 +4,110 @@ import (
 	"context"
 
 	"github.com/moby/buildkit/client/llb"
-	"github.com/moby/buildkit/frontend/dockerfile/parser"
 	gwclient "github.com/moby/buildkit/frontend/gateway/client"
-	"github.com/moby/buildkit/frontend/subrequests/convertllb"
-	lint "github.com/moby/buildkit/frontend/subrequests/lint"
-	outline "github.com/moby/buildkit/frontend/subrequests/outline"
-	targets "github.com/moby/buildkit/frontend/subrequests/targets"
-	ocispecs "github.com/opencontainers/image-spec/specs-go/v1"
+	"github.com/moby/buildkit/frontend/subrequests"
+	"github.com/moby/buildkit/frontend/subrequests/lint"
+	"github.com/moby/buildkit/frontend/subrequests/outline"
+	"github.com/moby/buildkit/frontend/subrequests/targets"
 )
 
-// Gateway routes a build request to the right place: an external frontend
-// image, a subrequest (outline/targets/lint/describe) or the regular build.
+// Gateway routes a BuildKit gateway build request to an external frontend,
+// a subrequest handler, or the default build handler.
 type Gateway interface {
-	// HandleRequest returns handled=true when res is the final answer
-	// (forwarded build or subrequest). handled=false with a nil error means
-	// the request was a regular build and RequestHandler.Build produced res.
-	HandleRequest(ctx context.Context, sm *llb.SourceMap, h RequestHandler) (res *gwclient.Result, handled bool, err error)
+	HandleRequest(ctx context.Context, src Source, handler RequestHandler) (*gwclient.Result, bool, error)
 }
 
-// RequestHandler holds the frontend specific behaviour. Every field is
-// optional except Build; a nil subrequest handler means "not supported".
+// Source provides the primary frontend source map and a warning hook.
+// Implementations can represent a Dockerfile, Dexfile, Starlark file, or any
+// other frontend definition.
+type Source interface {
+	Sources() *llb.SourceMap
+	WarnSources(ctx context.Context, msg string, opts gwclient.WarnOpts)
+}
+
+// SubrequestHandler defines a custom BuildKit subrequest beyond the standard
+// outline, targets, and lint handlers.
+type SubrequestHandler struct {
+	Definition subrequests.Request
+	Handle     func(ctx context.Context) (*gwclient.Result, error)
+}
+
+// RequestHandler holds the callbacks invoked by Gateway.HandleRequest.
+// All fields are optional except Build when no subrequest or external frontend matches.
 type RequestHandler struct {
-	ExternalFrontend func(ctx context.Context, fe ExternalFrontend) (*gwclient.Result, error)
+	ExternalFrontend func(ctx context.Context, ref string) (*gwclient.Result, error)
 	Outline          func(ctx context.Context) (*outline.Outline, error)
 	ListTargets      func(ctx context.Context) (*targets.List, error)
 	Lint             func(ctx context.Context) (*lint.LintResults, error)
-	ConvertLLB       func(ctx context.Context) (*convertllb.Result, error)
-	AllowOther       bool
+	Custom           map[string]SubrequestHandler
 	Build            func(ctx context.Context) (*gwclient.Result, error)
 }
 
-// ExternalFrontend describes a frontend selected through a `# syntax=`
-// directive or the BUILDKIT_SYNTAX build-arg.
-type ExternalFrontend struct {
-	Ref     string         // image reference
-	Cmdline string         // full directive value (ref + optional arguments)
-	Loc     []parser.Range // directive location; nil when it came from a build-arg
+// Option configures a Gateway created with New.
+type Option func(*gateway)
+
+// WithFrontendDetector sets the detector used to check for external frontends.
+func WithFrontendDetector(d FrontendDetector) Option {
+	return func(g *gateway) {
+		g.detector = d
+	}
 }
 
-// ImageConfigResolver fetches the raw OCI image config of ref.
-type ImageConfigResolver interface {
-	ResolveImageConfig(ctx context.Context, ref string) ([]byte, error)
+// WithErrorWrapper overrides how errors are wrapped with source locations.
+// For example, Starlark frontends can pass an errtrace.WrapSource adapter.
+func WithErrorWrapper(w SourceErrorWrapper) Option {
+	return func(g *gateway) {
+		if w != nil {
+			g.wrapError = w
+		}
+	}
 }
 
-// ImageConfigResolverFunc adapts a function to ImageConfigResolver.
-type ImageConfigResolverFunc func(ctx context.Context, ref string) ([]byte, error)
-
-func (f ImageConfigResolverFunc) ResolveImageConfig(ctx context.Context, ref string) ([]byte, error) {
-	return f(ctx, ref)
+// WithEnabledCaps replaces the set of supported frontend capabilities.
+func WithEnabledCaps(caps ...string) Option {
+	return func(g *gateway) {
+		set := make(map[string]struct{}, len(caps))
+		for _, c := range caps {
+			set[c] = struct{}{}
+		}
+		g.validateCaps = func(req string) (bool, error) {
+			return ValidateCaps(req, set)
+		}
+	}
 }
 
-// SelfMatcher reports whether cfg belongs to the running frontend itself.
-// Requests pointing at ourselves are built locally instead of forwarded.
-type SelfMatcher func(cfg ocispecs.Image) bool
+// WithCapsValidator sets a custom frontend.caps validator function.
+func WithCapsValidator(fn func(req string) (forward bool, err error)) Option {
+	return func(g *gateway) {
+		if fn != nil {
+			g.validateCaps = fn
+		}
+	}
+}
 
-// SyntaxDetector extracts the frontend reference from the build source.
-// parser.DetectSyntax satisfies it.
-type SyntaxDetector func(src []byte) (ref, cmdline string, loc []parser.Range, ok bool)
+// WithSyntaxArgKey overrides the opt key reported in external frontend errors.
+func WithSyntaxArgKey(key string) Option {
+	return func(g *gateway) {
+		if key != "" {
+			g.syntaxArgKey = key
+		}
+	}
+}
+
+// WithRequestIDKey overrides the opt key used to look up subrequests.
+func WithRequestIDKey(key string) Option {
+	return func(g *gateway) {
+		if key != "" {
+			g.requestIDKey = key
+		}
+	}
+}
+
+type gateway struct {
+	client       gwclient.Client
+	detector     FrontendDetector
+	wrapError    SourceErrorWrapper
+	validateCaps func(req string) (forward bool, err error)
+	syntaxArgKey string
+	requestIDKey string
+}

@@ -1,137 +1,169 @@
 package gateway
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 
 	"github.com/moby/buildkit/client/llb"
-	"github.com/moby/buildkit/frontend/dockerfile/parser"
 	gwclient "github.com/moby/buildkit/frontend/gateway/client"
+	"github.com/moby/buildkit/frontend/subrequests"
+	"github.com/moby/buildkit/frontend/subrequests/lint"
+	"github.com/moby/buildkit/frontend/subrequests/outline"
+	"github.com/moby/buildkit/frontend/subrequests/targets"
 	"github.com/moby/buildkit/solver/errdefs"
 	"github.com/pkg/errors"
 )
 
-type config struct {
-	caps         CapabilitySet
-	detectSyntax SyntaxDetector
-	resolver     ImageConfigResolver
-	isSelf       SelfMatcher
-}
-
-// Option customises a Gateway.
-type Option func(*config)
-
-// WithCapabilities replaces the supported capability set
-// (default: DefaultCapabilities).
-func WithCapabilities(caps CapabilitySet) Option {
-	return func(c *config) { c.caps = caps }
-}
-
-// WithSyntaxDetector replaces how the frontend reference is read from the
-// build source (default: parser.DetectSyntax, i.e. `# syntax=ref`).
-func WithSyntaxDetector(d SyntaxDetector) Option {
-	return func(c *config) { c.detectSyntax = d }
-}
-
-// WithImageConfigResolver enables checking whether a requested frontend is
-// ourselves. Without it every requested frontend is forwarded.
-func WithImageConfigResolver(r ImageConfigResolver) Option {
-	return func(c *config) { c.resolver = r }
-}
-
-// WithSelfMatcher tells the gateway how to recognise its own frontend image.
-func WithSelfMatcher(m SelfMatcher) Option {
-	return func(c *config) { c.isSelf = m }
-}
-
-type gateway struct {
-	opts     map[string]string
-	caps     CapabilitySet
-	detector *detector
-}
-
-// New creates a Gateway for a build with the given BuildKit build options
-// (gwclient.Client.BuildOpts().Opts).
-func New(buildOpts map[string]string, options ...Option) Gateway {
-	cfg := config{
-		caps:         DefaultCapabilities(),
-		detectSyntax: parser.DetectSyntax,
-	}
-	for _, o := range options {
-		o(&cfg)
-	}
-
-	return &gateway{
-		opts: buildOpts,
-		caps: cfg.caps,
-		detector: &detector{
-			opts:         buildOpts,
-			detectSyntax: cfg.detectSyntax,
-			resolver:     cfg.resolver,
-			isSelf:       cfg.isSelf,
+// New creates a frontend-agnostic Gateway bound to client.
+func New(client gwclient.Client, opts ...Option) Gateway {
+	defaultCaps := cloneCaps(DefaultEnabledCaps())
+	g := &gateway{
+		client:    client,
+		wrapError: WrapSource,
+		validateCaps: func(req string) (bool, error) {
+			return ValidateCaps(req, defaultCaps)
 		},
+		syntaxArgKey: KeySyntaxArg,
+		requestIDKey: KeyRequestID,
 	}
+	for _, opt := range opts {
+		if opt != nil {
+			opt(g)
+		}
+	}
+	return g
 }
 
-func (g *gateway) HandleRequest(ctx context.Context, sm *llb.SourceMap, h RequestHandler) (*gwclient.Result, bool, error) {
-	allowForward, capsErr := g.caps.Validate(g.opts[KeyFrontendCaps])
-	if capsErr != nil && !allowForward {
-		return nil, false, capsErr
+// HandleRequest validates requested capabilities, checks for an external
+// frontend, dispatches subrequests (including describe, outline, targets, lint,
+// and any custom subrequests), and otherwise calls handler.Build.
+//
+// The returned boolean is true when the request was handled by an external
+// frontend or a subrequest rather than handler.Build.
+func (g *gateway) HandleRequest(ctx context.Context, src Source, handler RequestHandler) (res *gwclient.Result, handled bool, err error) {
+	opts := g.client.BuildOpts().Opts
+	allowForward, capsError := g.validateCaps(opts[KeyFrontendCaps])
+	if !allowForward && capsError != nil {
+		return nil, false, capsError
 	}
 
-	// Forwarding comes first: an unsupported "+forward" capability may be
-	// satisfied by the external frontend.
-	if res, handled, err := g.forward(ctx, sm, h); handled || err != nil {
-		return res, handled, err
+	var sm *llb.SourceMap
+	if src != nil {
+		sm = src.Sources()
 	}
 
-	if capsErr != nil {
-		return nil, false, capsErr
-	}
-
-	if req := g.opts[KeyRequestID]; req != "" {
-		res, handled, err := h.runSubrequest(ctx, req)
-		if handled || err != nil {
-			return res, handled, err
+	if g.detector != nil && handler.ExternalFrontend != nil {
+		var data []byte
+		if sm != nil {
+			data = sm.Data
+		}
+		if ext, ok := g.detector(ctx, g.client, data); ok {
+			res, err := handler.ExternalFrontend(ctx, ext.Ref)
+			if err != nil && len(errdefs.Sources(err)) == 0 {
+				if len(ext.Loc) == 0 {
+					return nil, false, errors.Wrapf(err, "failed with %s = %s", g.syntaxArgKey, ext.Ref)
+				}
+				return nil, false, g.wrapError(err, sm, ext.Loc)
+			}
+			return res, true, err
 		}
 	}
 
-	if h.Build == nil {
-		return nil, false, errors.New("gateway: no build handler configured")
+	if capsError != nil {
+		return nil, false, capsError
 	}
-	res, err := h.Build(ctx)
+
+	if req, ok := opts[g.requestIDKey]; ok {
+		switch req {
+		case subrequests.RequestSubrequestsDescribe:
+			res, err := describe(handler)
+			return res, true, err
+		case outline.SubrequestsOutlineDefinition.Name:
+			if f := handler.Outline; f != nil {
+				o, err := f(ctx)
+				if err != nil {
+					return nil, false, err
+				}
+				if o == nil {
+					return nil, true, nil
+				}
+				res, err := o.ToResult()
+				return res, true, err
+			}
+		case targets.SubrequestsTargetsDefinition.Name:
+			if f := handler.ListTargets; f != nil {
+				t, err := f(ctx)
+				if err != nil {
+					return nil, false, err
+				}
+				if t == nil {
+					return nil, true, nil
+				}
+				res, err := t.ToResult()
+				return res, true, err
+			}
+		case lint.SubrequestLintDefinition.Name:
+			if f := handler.Lint; f != nil {
+				warnings, err := f(ctx)
+				if err != nil {
+					return nil, false, err
+				}
+				if warnings == nil {
+					return nil, true, nil
+				}
+				res, err := warnings.ToResult(nil)
+				return res, true, err
+			}
+		default:
+			if custom, ok := handler.Custom[req]; ok && custom.Handle != nil {
+				res, err := custom.Handle(ctx)
+				return res, true, err
+			}
+			return nil, false, errors.Errorf("unknown request %q", req)
+		}
+	}
+
+	if handler.Build == nil {
+		return nil, false, errors.New("no build handler configured")
+	}
+	res, err = handler.Build(ctx)
 	return res, false, err
 }
 
-// forward hands the build to an external frontend if one is requested and it
-// is not ourselves. handled=false with a nil error means "carry on locally".
-func (g *gateway) forward(ctx context.Context, sm *llb.SourceMap, h RequestHandler) (*gwclient.Result, bool, error) {
-	if h.ExternalFrontend == nil {
-		return nil, false, nil
+func describe(h RequestHandler) (*gwclient.Result, error) {
+	all := []subrequests.Request{}
+	if h.Outline != nil {
+		all = append(all, outline.SubrequestsOutlineDefinition)
 	}
-
-	var src []byte
-	if sm != nil {
-		src = sm.Data
+	if h.ListTargets != nil {
+		all = append(all, targets.SubrequestsTargetsDefinition)
 	}
-
-	fe := g.detector.candidate(src)
-	if fe == nil {
-		return nil, false, nil
+	if h.Lint != nil {
+		all = append(all, lint.SubrequestLintDefinition)
 	}
+	for _, custom := range h.Custom {
+		if custom.Definition.Name != "" {
+			all = append(all, custom.Definition)
+		}
+	}
+	all = append(all, subrequests.SubrequestsDescribeDefinition)
 
-	external, err := g.detector.isExternal(ctx, fe)
+	dt, err := json.MarshalIndent(all, "", "  ")
 	if err != nil {
-		return nil, false, fe.annotate(err, sm)
-	}
-	if !external {
-		return nil, false, nil
+		return nil, err
 	}
 
-	res, err := h.ExternalFrontend(ctx, *fe)
-	if err != nil && len(errdefs.Sources(err)) == 0 {
-		return nil, false, fe.annotate(err, sm)
+	b := bytes.NewBuffer(nil)
+	if err := subrequests.PrintDescribe(dt, b); err != nil {
+		return nil, err
 	}
-	// Errors that already carry a source location are returned as-is.
-	// (The previous implementation dropped them and reported success.)
-	return res, true, err
+
+	res := gwclient.NewResult()
+	res.Metadata = map[string][]byte{
+		"result.json": dt,
+		"result.txt":  b.Bytes(),
+		"version":     []byte(subrequests.SubrequestsDescribeDefinition.Version),
+	}
+	return res, nil
 }
