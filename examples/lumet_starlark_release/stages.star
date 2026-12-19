@@ -18,6 +18,8 @@ def build_release(llb):
 
     base = (
         llb.image("golang:" + GO_VERSION + "-alpine" + ALPINE_VERSION)
+        .add_env("GOPATH", "/go")
+        .add_env("PATH", "/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin")
         .run(llb.args(["apk", "add", "--no-cache", "git", "bash", "file"]))
         .root()
         .file(llb.copy(xx, "/", "/"))
@@ -27,7 +29,7 @@ def build_release(llb):
 
     version_cmd = (
         "PKG=" + PKG + " " +
-        "VERSION=$(./hack/detect " + DEFAULT_CHANNEL + ") " +
+        "VERSION=$(./hack/detect \"" + DEFAULT_CHANNEL + "\") " +
         "REVISION=$(git rev-parse HEAD)$(if ! git diff --no-ext-diff --quiet --exit-code; then echo .m; fi) " +
         "&& echo \"-X ${PKG}/version.Version=${VERSION} -X ${PKG}/version.Revision=${REVISION} -X ${PKG}/version.Package=${PKG}\" | tee /tmp/.ldflags " +
         "&& echo -n \"${VERSION}\" | tee /tmp/.version"
@@ -48,6 +50,11 @@ def build_release(llb):
     )
 
     release = llb.scratch().file(
-        llb.copy(build, "/lumet-starlark", "/bin/lumet-starlark")
+        llb.copy(
+            build,
+            "/lumet-starlark",
+            "/bin/lumet-starlark",
+            llb.copy_info(create_dest_path = True),
+        )
     )
     return release, RELEASE_LABELS

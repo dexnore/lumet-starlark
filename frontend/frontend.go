@@ -48,10 +48,9 @@ func BuildFunc(eval EvalFunc) gwclient.BuildFunc {
 			return nil, err
 		}
 
-		sessionID, _ := c.GetLocalSession("dockerfile")
 		st := llb.Local("dockerfile",
 			llb.SharedKeyHint("dockerfile"),
-			llb.SessionID(sessionID),
+			llb.SessionID(c.BuildOpts().SessionID),
 			llb.WithCustomName("[internal] load starlark definition from dockerfile"),
 		)
 		def, err := st.Marshal(ctx)
