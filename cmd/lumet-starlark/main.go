@@ -7,7 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
-	targetpkg "github.com/ep0ll/lumet/instructions"
+	"github.com/ep0ll/lumet-starlark/frontend"
 	contextgen "github.com/ep0ll/lumet-starlark/starlark/gen/context"
 	gatewayclientgen "github.com/ep0ll/lumet-starlark/starlark/gen/gateway/client"
 	instructionsgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions"
@@ -17,7 +17,6 @@ import (
 	sourceresolvergen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/sourceresolver"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"github.com/ep0ll/lumet-starlark/version"
-	"github.com/moby/buildkit/frontend/gateway/client"
 	"github.com/moby/buildkit/frontend/gateway/grpcclient"
 	"go.starlark.net/starlark"
 )
@@ -66,22 +65,7 @@ func newLoader(baseDir string) func(thread *starlark.Thread, module string) (sta
 	}
 }
 
-func build(ctx context.Context, c client.Client) (*client.Result, error) {
-	opts := c.BuildOpts().Opts
-	filename := opts["filename"]
-	if filename == "" {
-		filename = "main.py"
-	}
-
-	absFile, err := filepath.Abs(filename)
-	if err != nil {
-		return nil, err
-	}
-	data, err := os.ReadFile(absFile)
-	if err != nil {
-		return nil, err
-	}
-
+func evalFile(ctx context.Context, absFile string, data []byte) (*starlark.Thread, starlark.StringDict, error) {
 	thread := &starlark.Thread{
 		Name: absFile,
 		Load: newLoader(filepath.Dir(absFile)),
@@ -93,34 +77,9 @@ func build(ctx context.Context, c client.Client) (*client.Result, error) {
 
 	globals, err := starlark.ExecFile(thread, absFile, data, predeclared())
 	if err != nil {
-		return nil, err
+		return thread, nil, err
 	}
-
-	fn, ok := globals["main"]
-	if !ok {
-		return nil, fmt.Errorf("%s: missing main() entrypoint", filename)
-	}
-
-	res, err := starlark.Call(thread, fn, starlark.Tuple{starlarkrt.FromGo(c)}, nil)
-	if err != nil {
-		return nil, fmt.Errorf("%s: main: %w", filename, err)
-	}
-
-	if r, err := starlarkrt.UnpackAs[*client.Result](thread, res); err == nil && r != nil {
-		return r, nil
-	}
-
-	if state, err := starlarkrt.UnpackAs[*targetpkg.State](thread, res); err == nil && state != nil {
-		def, err := state.LLB.Marshal(ctx)
-		if err != nil {
-			return nil, err
-		}
-		return c.Solve(ctx, client.SolveRequest{
-			Definition: def.ToPB(),
-		})
-	}
-
-	return nil, fmt.Errorf("%s: main() must return *client.Result or *instructions.State", filename)
+	return thread, globals, nil
 }
 
 func main() {
@@ -141,7 +100,7 @@ func main() {
 		file = flag.Arg(0)
 	}
 	if file == "" {
-		if err := grpcclient.RunFromEnvironment(context.Background(), build); err != nil {
+		if err := grpcclient.RunFromEnvironment(context.Background(), frontend.BuildFunc(evalFile)); err != nil {
 			panic(err)
 		}
 		return
