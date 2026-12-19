@@ -171,6 +171,7 @@ github.com/distribution/reference
 github.com/docker/go-units
 # github.com/ep0ll/lumet v0.0.0-20261215140626-2dc3be0e6e88 => ./third_party/lumet
 ## explicit; go 1.27
+github.com/ep0ll/lumet/builder
 github.com/ep0ll/lumet/context
 github.com/ep0ll/lumet/context/archive
 github.com/ep0ll/lumet/context/llbutil
@@ -181,6 +182,7 @@ github.com/ep0ll/lumet/context/namedcontext
 github.com/ep0ll/lumet/frontend
 github.com/ep0ll/lumet/frontend/config
 github.com/ep0ll/lumet/frontend/resolver
+github.com/ep0ll/lumet/gateway
 github.com/ep0ll/lumet/instructions
 github.com/ep0ll/lumet/instructions/add
 github.com/ep0ll/lumet/instructions/copy
@@ -188,6 +190,9 @@ github.com/ep0ll/lumet/instructions/from
 github.com/ep0ll/lumet/instructions/healthcheck
 github.com/ep0ll/lumet/instructions/run
 github.com/ep0ll/lumet/instructions/subrequests
+github.com/ep0ll/lumet/result
+github.com/ep0ll/lumet/sbom
+github.com/ep0ll/lumet/solver
 # github.com/felixge/httpsnoop v1.1.0
 ## explicit; go 1.25
 github.com/felixge/httpsnoop
