@@ -1,3 +1,5 @@
+####syntax=ep0ll/lumet-starlark@sha256:5f39d810e6bba64ae0fffb6ce4307c3a4222f2e6ad5063fae770e81af6687367
+
 """Entrypoint mirroring the lumet-starlark Dockerfile release build.
 
 Expects predeclared modules: instructions, client.
@@ -25,7 +27,7 @@ def main(c = None):
     if c == None:
         return stage
 
-    defn = stage.LLB.marshal()
+    defn = stage.llb.marshal()
     return c.solve({
         "definition": defn.to_pb(),
     })

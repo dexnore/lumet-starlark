@@ -3,8 +3,6 @@ package frontend
 import (
 	"context"
 	"fmt"
-	"os"
-	"path/filepath"
 
 	"github.com/ep0ll/lumet-starlark/errtrace"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
@@ -20,8 +18,11 @@ import (
 	"go.starlark.net/starlark"
 )
 
+// ReadFileFunc reads a file relative to the frontend's source context.
+type ReadFileFunc func(ctx context.Context, filename string) ([]byte, error)
+
 // EvalFunc executes a Starlark entrypoint file and returns its globals.
-type EvalFunc func(ctx context.Context, filename string, data []byte) (*starlark.Thread, starlark.StringDict, error)
+type EvalFunc func(ctx context.Context, filename string, data []byte, readFile ReadFileFunc) (*starlark.Thread, starlark.StringDict, error)
 
 // BuildFunc returns a BuildKit gwclient.BuildFunc wired through lumet's
 // builder, gateway, solver, and lumet-starlark's errtrace error wrapper.
@@ -33,11 +34,33 @@ func BuildFunc(eval EvalFunc) gwclient.BuildFunc {
 			filename = "main.py"
 		}
 
-		absFile, err := filepath.Abs(filename)
+		st := llb.Local("dockerfile",
+			llb.SharedKeyHint("dockerfile"),
+			llb.SessionID(c.BuildOpts().SessionID),
+			llb.WithCustomName("[internal] load starlark definition from dockerfile"),
+		)
+		def, err := st.Marshal(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("failed to marshal local dockerfile context: %w", err)
+		}
+		defRes, err := c.Solve(ctx, gwclient.SolveRequest{
+			Definition: def.ToPB(),
+		})
+		if err != nil {
+			return nil, fmt.Errorf("failed to resolve local dockerfile context: %w", err)
+		}
+		ref, err := defRes.SingleRef()
 		if err != nil {
 			return nil, err
 		}
-		data, err := os.ReadFile(absFile)
+
+		readFile := func(ctx context.Context, name string) ([]byte, error) {
+			return ref.ReadFile(ctx, gwclient.ReadRequest{
+				Filename: name,
+			})
+		}
+
+		data, err := readFile(ctx, filename)
 		if err != nil {
 			return nil, err
 		}
@@ -63,15 +86,15 @@ func BuildFunc(eval EvalFunc) gwclient.BuildFunc {
 				return solver.ForwardGateway(ctx, c, ref)
 			},
 			Build: func(ctx context.Context) (*gwclient.Result, error) {
-				return runMain(ctx, c, src, absFile, data, eval)
+				return runMain(ctx, c, src, filename, data, readFile, eval)
 			},
 		})
 		return res, err
 	})
 }
 
-func runMain(ctx context.Context, c frontend.Client, src *Source, absFile string, data []byte, eval EvalFunc) (*gwclient.Result, error) {
-	thread, globals, err := eval(ctx, absFile, data)
+func runMain(ctx context.Context, c frontend.Client, src *Source, filename string, data []byte, readFile ReadFileFunc, eval EvalFunc) (*gwclient.Result, error) {
+	thread, globals, err := eval(ctx, filename, data, readFile)
 	if err != nil {
 		return nil, wrapEvalError(err, src.Sources(), thread)
 	}

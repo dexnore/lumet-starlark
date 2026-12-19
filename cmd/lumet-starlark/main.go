@@ -33,7 +33,7 @@ func predeclared() starlark.StringDict {
 	}
 }
 
-func newLoader(baseDir string) func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
+func newLoader(baseDir string, readFile frontend.ReadFileFunc) func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
 	cache := map[string]starlark.StringDict{}
 	return func(thread *starlark.Thread, module string) (starlark.StringDict, error) {
 		path := module
@@ -44,13 +44,25 @@ func newLoader(baseDir string) func(thread *starlark.Thread, module string) (sta
 		if cached, ok := cache[path]; ok {
 			return cached, nil
 		}
-		data, err := os.ReadFile(path)
+		ctx := starlarkrt.ContextFromThread(thread)
+		if ctx == nil {
+			ctx = context.Background()
+		}
+		var (
+			data []byte
+			err  error
+		)
+		if readFile != nil {
+			data, err = readFile(ctx, path)
+		} else {
+			data, err = os.ReadFile(path)
+		}
 		if err != nil {
 			return nil, err
 		}
 		subThread := &starlark.Thread{
 			Name:  path,
-			Load:  newLoader(filepath.Dir(path)),
+			Load:  newLoader(filepath.Dir(path), readFile),
 			Print: thread.Print,
 		}
 		if ctx := starlarkrt.ContextFromThread(thread); ctx != nil {
@@ -65,17 +77,17 @@ func newLoader(baseDir string) func(thread *starlark.Thread, module string) (sta
 	}
 }
 
-func evalFile(ctx context.Context, absFile string, data []byte) (*starlark.Thread, starlark.StringDict, error) {
+func evalFile(ctx context.Context, filename string, data []byte, readFile frontend.ReadFileFunc) (*starlark.Thread, starlark.StringDict, error) {
 	thread := &starlark.Thread{
-		Name: absFile,
-		Load: newLoader(filepath.Dir(absFile)),
+		Name: filename,
+		Load: newLoader(filepath.Dir(filename), readFile),
 		Print: func(_ *starlark.Thread, msg string) {
 			fmt.Println(msg)
 		},
 	}
 	starlarkrt.ThreadWithContext(thread, ctx)
 
-	globals, err := starlark.ExecFile(thread, absFile, data, predeclared())
+	globals, err := starlark.ExecFile(thread, filename, data, predeclared())
 	if err != nil {
 		return thread, nil, err
 	}
@@ -119,7 +131,7 @@ func main() {
 
 	thread := &starlark.Thread{
 		Name: absFile,
-		Load: newLoader(filepath.Dir(absFile)),
+		Load: newLoader(filepath.Dir(absFile), nil),
 		Print: func(_ *starlark.Thread, msg string) {
 			fmt.Println(msg)
 		},
