@@ -8,13 +8,14 @@ load("runtime.star", "runtime_instructions")
 
 instructions = lumet.instructions
 
-def main(ctx = None, c = None):
+def main():
     """Builds the Go service stage and optionally solves it via gateway client."""
     steps = []
     steps.extend(builder_instructions(instructions))
     steps.extend(runtime_instructions(instructions))
 
     stage = instructions.build_stage(steps)
+    c = lumet.client()
     if c == None:
         return stage
 

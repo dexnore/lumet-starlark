@@ -9,7 +9,7 @@ load("overrides.star", "overridden_steps")
 instructions = lumet.instructions
 llb = buildkit.client.llb
 
-def main(c = None):
+def main():
     """Builds a stage mixing automatic Starlark locations and explicit overrides."""
     steps = []
     steps.extend(base_setup(instructions))
@@ -18,6 +18,7 @@ def main(c = None):
 
     stage = instructions.build_stage(steps)
     defn = stage.LLB.marshal()
+    c = lumet.client()
     if c == None:
         return defn
 
