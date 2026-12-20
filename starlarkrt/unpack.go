@@ -27,6 +27,35 @@ var (
 	errorType    = reflect.TypeFor[error]()
 )
 
+// StageResolver resolves a Starlark stage value (e.g. *instructions.State,
+// llb.State, or []instructions.Instruction) into a value assignable to
+// targetType (typically *llb.State).
+type StageResolver func(thread *starlark.Thread, v starlark.Value, targetType reflect.Type) (reflect.Value, bool, error)
+
+var stageResolvers []StageResolver
+
+// RegisterStageResolver registers a hook used by dict unpacking when a
+// non-string value is passed to a "from" field on a struct that also has
+// "from_state".
+func RegisterStageResolver(fn StageResolver) {
+	if fn != nil {
+		stageResolvers = append(stageResolvers, fn)
+	}
+}
+
+func resolveStageRef(thread *starlark.Thread, v starlark.Value, targetType reflect.Type) (reflect.Value, bool, error) {
+	for _, fn := range stageResolvers {
+		rv, handled, err := fn(thread, v, targetType)
+		if err != nil {
+			return reflect.Value{}, true, err
+		}
+		if handled {
+			return rv, true, nil
+		}
+	}
+	return reflect.Value{}, false, nil
+}
+
 // UnpackAs converts a Starlark value into Go type T.
 func UnpackAs[T any](thread *starlark.Thread, v starlark.Value) (T, error) {
 	var zero T
@@ -382,7 +411,30 @@ func unpackStruct(thread *starlark.Thread, v starlark.Value, targetType reflect.
 			if !ok {
 				return reflect.Value{}, fmt.Errorf("struct dict key must be string, got %s", item[0].Type())
 			}
+			if (k == "from" || k == "from_") {
+				if _, isStr := starlark.AsString(item[1]); !isStr {
+					if stateIdx, hasState := fields["from_state"]; hasState {
+						stateField := out.FieldByIndex(stateIdx)
+						if rv, handled, err := resolveStageRef(thread, item[1], stateField.Type()); handled {
+							if err != nil {
+								return reflect.Value{}, fmt.Errorf("%s.%s: %w", targetType, k, err)
+							}
+							stateField.Set(rv)
+							continue
+						}
+						fv, err := UnpackType(thread, item[1], stateField.Type())
+						if err != nil {
+							return reflect.Value{}, fmt.Errorf("%s.%s: %w", targetType, k, err)
+						}
+						stateField.Set(fv)
+						continue
+					}
+				}
+			}
 			idx, ok := fields[k]
+			if !ok {
+				idx, ok = fields[k+"_"]
+			}
 			if !ok {
 				return reflect.Value{}, fmt.Errorf("%s has no field %q", targetType, k)
 			}
