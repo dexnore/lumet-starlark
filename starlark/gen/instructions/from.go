@@ -82,7 +82,19 @@ func fn_FromStage(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 	}
 	p0, err := starlarkrt.UnpackAs[*targetpkg.State](thread, v0)
 	if err != nil {
-		return nil, fmt.Errorf("%s: parameter base: %w", b.Name(), err)
+		instrs, listErr := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, v0)
+		if listErr != nil || len(instrs) == 0 {
+			return nil, fmt.Errorf("%s: parameter base: %w", b.Name(), err)
+		}
+		ctx := starlarkrt.ContextFromThread(thread)
+		var opts []targetpkg.StateOption
+		if c := starlarkrt.GatewayClientFromThread(thread); c != nil {
+			opts = append(opts, targetpkg.WithGatewayClient(c))
+		}
+		p0, listErr = targetpkg.BuildStage(ctx, instrs, opts...)
+		if listErr != nil {
+			return nil, fmt.Errorf("%s: parameter base: %w", b.Name(), listErr)
+		}
 	}
 	p1, err := starlarkrt.UnpackAs[from.Options](thread, v1)
 	if err != nil {

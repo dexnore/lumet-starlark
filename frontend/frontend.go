@@ -141,7 +141,23 @@ func runMain(ctx context.Context, c frontend.Client, src *Source, filename strin
 	}
 
 	if state, err := starlarkrt.UnpackAs[*targetpkg.State](thread, res); err == nil && state != nil {
-		def, err := state.LLB.Marshal(ctx)
+		finalized := state.Finalize()
+		def, err := finalized.LLB.Marshal(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return c.Solve(ctx, gwclient.SolveRequest{
+			Definition: def.ToPB(),
+		})
+	}
+
+	if instrs, err := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, res); err == nil && len(instrs) > 0 {
+		state, err := targetpkg.BuildStage(ctx, instrs, targetpkg.WithGatewayClient(c))
+		if err != nil {
+			return nil, err
+		}
+		finalized := state.Finalize()
+		def, err := finalized.LLB.Marshal(ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -160,7 +176,7 @@ func runMain(ctx context.Context, c frontend.Client, src *Source, filename strin
 		})
 	}
 
-	return nil, fmt.Errorf("%s: main() must return *client.Result, *instructions.State, or llb.State", src.Sources().Filename)
+	return nil, fmt.Errorf("%s: main() must return *client.Result, *instructions.State, []instructions.Instruction, or llb.State", src.Sources().Filename)
 }
 
 func wrapEvalError(err error, sm *llb.SourceMap, thread *starlark.Thread) error {

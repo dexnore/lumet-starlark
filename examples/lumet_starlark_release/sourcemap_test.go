@@ -79,12 +79,17 @@ func TestReleaseExampleCarriesStagesStarLine53SourceMap(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	state, err := starlarkrt.UnpackAs[*targetpkg.State](nil, res)
+	instrs, err := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, res)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	def, err := state.LLB.Marshal(context.Background())
+	state, err := targetpkg.BuildStage(context.Background(), instrs)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	def, err := state.Finalize().LLB.Marshal(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,12 +133,12 @@ func TestBuildStageCarriesStagesStarLine53SourceMap(t *testing.T) {
 	globals, err := starlark.ExecFile(
 		thread,
 		absMain,
-		`load("stages.star", "base_instructions", "build_instructions", "version_instructions")
-steps = []
-steps.extend(base_instructions(instructions))
-steps.extend(version_instructions(instructions))
-steps.extend(build_instructions(instructions))
-stage = instructions.build_stage(steps)
+		`load("stages.star", "base_instructions", "build_instructions", "release_instructions", "version_instructions", "xx_instructions")
+xx = xx_instructions(instructions)
+base = base_instructions(instructions, xx)
+version = version_instructions(instructions, base)
+build = build_instructions(instructions, base, version)
+stage = instructions.build_stage(release_instructions(instructions, build))
 `,
 		testPredeclared(),
 	)
@@ -146,7 +151,7 @@ stage = instructions.build_stage(steps)
 		t.Fatal(err)
 	}
 
-	def, err := state.LLB.Marshal(context.Background())
+	def, err := state.Finalize().LLB.Marshal(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
