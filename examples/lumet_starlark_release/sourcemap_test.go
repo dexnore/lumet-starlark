@@ -9,18 +9,9 @@ import (
 
 	targetpkg "github.com/ep0ll/lumet/instructions"
 	contextgen "github.com/ep0ll/lumet-starlark/starlark/gen/context"
-	gatewayclientgen "github.com/ep0ll/lumet-starlark/starlark/gen/gateway/client"
+	gatewaygen "github.com/ep0ll/lumet-starlark/starlark/gen/gateway"
 	instructionsgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions"
-	addgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/add"
-	copygen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/copy"
-	fromgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/from"
-	healthcheckgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/healthcheck"
-	rungen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/run"
-	subrequestsgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/subrequests"
 	llbgen "github.com/ep0ll/lumet-starlark/starlark/gen/llb"
-	imagemetaresolvergen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/imagemetaresolver"
-	llbbuildgen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/llbbuild"
-	sourceresolvergen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/sourceresolver"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"github.com/moby/buildkit/client/llb"
 	"go.starlark.net/starlark"
@@ -28,19 +19,10 @@ import (
 
 func testPredeclared() starlark.StringDict {
 	return starlark.StringDict{
-		"llb":               llbgen.Module,
-		"llbbuild":          llbbuildgen.Module,
-		"sourceresolver":    sourceresolvergen.Module,
-		"imagemetaresolver": imagemetaresolvergen.Module,
-		"instructions":      instructionsgen.Module,
-		"add":               addgen.Module,
-		"copy":              copygen.Module,
-		"from_":             fromgen.Module,
-		"healthcheck":       healthcheckgen.Module,
-		"run":               rungen.Module,
-		"subrequests":       subrequestsgen.Module,
-		"context":           contextgen.Module,
-		"client":            gatewayclientgen.Module,
+		"llb":          llbgen.Module,
+		"instructions": instructionsgen.Module,
+		"context":      contextgen.Module,
+		"gateway":      gatewaygen.Module,
 	}
 }
 

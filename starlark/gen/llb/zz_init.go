@@ -3,6 +3,7 @@
 package llb
 
 import (
+	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	imagemetaresolver "github.com/ep0ll/lumet-starlark/starlark/gen/llb/imagemetaresolver"
 	llbbuild "github.com/ep0ll/lumet-starlark/starlark/gen/llb/llbbuild"
 	sourceresolver "github.com/ep0ll/lumet-starlark/starlark/gen/llb/sourceresolver"
@@ -12,13 +13,7 @@ func init() {
 	for _, fn := range postInits {
 		fn()
 	}
-	if _, exists := Module.Members["imagemetaresolver"]; !exists {
-		Module.Members["imagemetaresolver"] = imagemetaresolver.Module
-	}
-	if _, exists := Module.Members["llbbuild"]; !exists {
-		Module.Members["llbbuild"] = llbbuild.Module
-	}
-	if _, exists := Module.Members["sourceresolver"]; !exists {
-		Module.Members["sourceresolver"] = sourceresolver.Module
-	}
+	starlarkrt.AttachSubmodule(Module.Members, "imagemetaresolver", imagemetaresolver.Module)
+	starlarkrt.AttachSubmodule(Module.Members, "llbbuild", llbbuild.Module)
+	starlarkrt.AttachSubmodule(Module.Members, "sourceresolver", sourceresolver.Module)
 }

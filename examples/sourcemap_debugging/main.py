@@ -1,6 +1,6 @@
 """Entrypoint demonstrating automatic and overridden BuildKit source maps.
 
-Expects predeclared modules: instructions, llb, client.
+Expects predeclared modules: instructions, llb, gateway.
 """
 
 load("helpers.star", "app_steps", "base_setup")

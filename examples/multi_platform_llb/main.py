@@ -1,6 +1,6 @@
 """Entrypoint for the direct LLB multi-step pipeline example.
 
-Expects predeclared modules: llb, client.
+Expects predeclared modules: llb, gateway.
 """
 
 load("pipeline.star", "build_artifacts", "run_checks")

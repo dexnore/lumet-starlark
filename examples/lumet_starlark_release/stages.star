@@ -21,8 +21,8 @@ def base_instructions(instructions, xx_stage):
     """Base Go + Alpine stage with xx tools installed."""
     return [
         instructions.from_("golang:" + GO_VERSION + "-alpine" + ALPINE_VERSION, as_="base"),
-        instructions.run(run.exec("apk", "add", "git", "bash")),
-        instructions.copy(copy.src("/"), copy.dest("/"), from_=xx_stage),
+        instructions.run(instructions.run.exec("apk", "add", "git", "bash")),
+        instructions.copy(instructions.copy.src("/"), instructions.copy.dest("/"), from_=xx_stage),
         instructions.workdir("/src"),
         instructions.env_map({"GOFLAGS": "-mod=vendor"}),
     ]
@@ -40,9 +40,9 @@ def version_instructions(instructions, base_stage, channel = DEFAULT_CHANNEL):
         instructions.from_stage(base_stage, as_="version"),
         instructions.arg(instructions.arg_default("CHANNEL", channel)),
         instructions.run(
-            run.shell(cmd),
+            instructions.run.shell(cmd),
             mounts=[
-                run.bind_mount(".", run.read_only()),
+                instructions.run.bind_mount(".", instructions.run.read_only()),
             ],
         ),
     ]
@@ -57,28 +57,28 @@ def build_instructions(instructions, base_stage, version_stage, buildtags = DEFA
     )
     return [
         instructions.from_stage(base_stage, as_="build"),
-        instructions.run(run.exec("apk", "add", "--no-cache", "file")),
+        instructions.run(instructions.run.exec("apk", "add", "--no-cache", "file")),
         instructions.arg(instructions.arg_default("BUILDTAGS", buildtags)),
         instructions.arg(instructions.arg_default("TARGETPLATFORM", "")),
         instructions.run(
-            run.shell(cmd),
+            instructions.run.shell(cmd),
             mounts=[
-                run.bind_mount(".", run.read_only()),
-                run.cache_mount(
+                instructions.run.bind_mount(".", instructions.run.read_only()),
+                instructions.run.cache_mount(
                     "/root/.cache",
-                    run.sharing(run.sharing_shared),
-                    run.cache_id("lumet-starlark-root-cache"),
+                    instructions.run.sharing(instructions.run.sharing_shared),
+                    instructions.run.cache_id("lumet-starlark-root-cache"),
                 ),
-                run.cache_mount(
+                instructions.run.cache_mount(
                     "/go/pkg/mod",
-                    run.sharing(run.sharing_shared),
-                    run.cache_id("lumet-starlark-mod-cache"),
+                    instructions.run.sharing(instructions.run.sharing_shared),
+                    instructions.run.cache_id("lumet-starlark-mod-cache"),
                 ),
-                run.bind_mount(
+                instructions.run.bind_mount(
                     "/tmp/.ldflags",
-                    run.source_path("/tmp/.ldflags"),
-                    run.from_state(version_stage.llb),
-                    run.read_only(),
+                    instructions.run.source_path("/tmp/.ldflags"),
+                    instructions.run.from_state(version_stage.llb),
+                    instructions.run.read_only(),
                 ),
             ],
         ),
@@ -89,6 +89,6 @@ def release_instructions(instructions, build_stage):
     return [
         instructions.from_scratch(as_="release"),
         instructions.label_map(RELEASE_LABELS),
-        instructions.copy(copy.src("/lumet-starlark"), copy.dest("/bin/lumet-starlark"), from_=build_stage),
+        instructions.copy(instructions.copy.src("/lumet-starlark"), instructions.copy.dest("/bin/lumet-starlark"), from_=build_stage),
         instructions.entrypoint("/bin/lumet-starlark"),
     ]

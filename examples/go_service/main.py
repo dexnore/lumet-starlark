@@ -1,6 +1,6 @@
 """Entrypoint for the multi-stage Go microservice example.
 
-Expects predeclared modules: context, instructions, llb, client.
+Expects predeclared modules: context, instructions, llb, gateway.
 """
 
 load("builder.star", "builder_instructions")

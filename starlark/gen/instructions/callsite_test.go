@@ -181,3 +181,51 @@ instr = with_constraints(workdir("/app"), location)
 		}
 	}
 }
+
+func TestStarlarkSubmodulesUnderInstructions(t *testing.T) {
+	result, err := starlark.ExecFile(
+		&starlark.Thread{Name: "submodules-test"},
+		"build.star",
+		`instr = instructions.run(instructions.run.exec("echo", "ok"))
+_copy_instr = instructions.copy(instructions.copy.src("."), instructions.copy.dest("/app"))
+_add_instr = instructions.add(instructions.add.src("."), instructions.add.dest("/app"))
+_from_instr = instructions.from_("alpine:3.20")
+_reset_key = instructions.from_.reset_cmd
+_hc_instr = instructions.healthcheck(test=instructions.healthcheck.cmd("true"))
+_outline = instructions.subrequests.outline
+`,
+		starlark.StringDict{"instructions": Module},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	instr, err := starlarkrt.UnpackAs[targetpkg.Instruction](nil, result["instr"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := targetpkg.BuildStage(context.Background(), []targetpkg.Instruction{instr})
+	if err != nil {
+		t.Fatal(err)
+	}
+	def, err := state.LLB.Marshal(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if def.Source == nil || len(def.Source.Locations) == 0 {
+		t.Fatalf("expected Starlark caller locations in LLB definition, got %#v", def.Source)
+	}
+	found := false
+	for _, locations := range def.Source.Locations {
+		for _, location := range locations.Locations {
+			for _, sourceRange := range location.Ranges {
+				if sourceRange.Start != nil && sourceRange.Start.Line == 1 {
+					found = true
+				}
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("expected source location on build.star line 1, got %#v", def.Source.Locations)
+	}
+}
