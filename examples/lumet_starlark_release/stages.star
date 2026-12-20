@@ -21,7 +21,7 @@ def base_instructions(instructions, xx_stage):
     """Base Go + Alpine stage with xx tools installed."""
     return [
         instructions.from_("golang:" + GO_VERSION + "-alpine" + ALPINE_VERSION, {"as": "base"}),
-        instructions.run({"args": ["apk", "add", "git", "bash"]}, {}),
+        instructions.run({"args": ["apk", "add", "git", "bash"]}),
         instructions.copy({"paths": ["/"]}, "/", {"from": xx_stage}),
         instructions.workdir("/src"),
         instructions.env_map({"GOFLAGS": "-mod=vendor"}),
@@ -63,7 +63,7 @@ def build_instructions(instructions, base_stage, version_stage, buildtags = DEFA
     )
     return [
         instructions.from_stage(base_stage, {"as": "build"}),
-        instructions.run({"args": ["apk", "add", "--no-cache", "file"]}, {}),
+        instructions.run({"args": ["apk", "add", "--no-cache", "file"]}),
         instructions.arg(instructions.arg_default("BUILDTAGS", buildtags)),
         instructions.arg(instructions.arg_default("TARGETPLATFORM", "")),
         instructions.run(

@@ -65,7 +65,7 @@ func GenerateTree(opts GeneratorOptions) ([]string, error) {
 			}
 			if parentOfChild == rel {
 				submodules = append(submodules, SubmoduleModel{
-					Alias:        "sub_" + starlarkrt.StarlarkName(child.Name),
+					Alias:        starlarkrt.StarlarkName(child.Name),
 					ImportPath:   outImportBase + "/" + childRel,
 					StarlarkName: starlarkrt.StarlarkName(child.Name),
 				})

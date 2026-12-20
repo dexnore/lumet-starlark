@@ -437,8 +437,27 @@ func buildCallModel(goName, wrapperName string, sig *types.Signature, im *import
 	}
 
 	if cm.VariadicParam == nil && len(cm.FixedParams) > 0 && params.Len() > 0 {
-		if _, isStruct := params.At(params.Len() - 1).Type().Underlying().(*types.Struct); isStruct {
-			cm.FixedParams[len(cm.FixedParams)-1].IsOptional = true
+		lastType := params.At(params.Len() - 1).Type()
+		if st, isStruct := lastType.Underlying().(*types.Struct); isStruct {
+			last := &cm.FixedParams[len(cm.FixedParams)-1]
+			last.IsOptional = true
+			for i := range st.NumFields() {
+				f := st.Field(i)
+				if !f.Exported() {
+					continue
+				}
+				fStarlark := starlarkrt.StarlarkName(f.Name())
+				if usedParamStarlarkNames[fStarlark] > 0 {
+					continue
+				}
+				usedParamStarlarkNames[fStarlark]++
+				last.OptionFields = append(last.OptionFields, FieldModel{
+					GoName:       f.Name(),
+					StarlarkName: fStarlark,
+					VarName:      fmt.Sprintf("opt_%d", i),
+					TypeStr:      types.TypeString(f.Type(), im.qualifier),
+				})
+			}
 		}
 	}
 

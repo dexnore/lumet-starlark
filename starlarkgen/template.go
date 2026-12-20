@@ -340,11 +340,17 @@ const declsTemplate = `
 	var (
 {{- range $i, $p := .Call.FixedParams}}
 		v{{$i}} starlark.Value
+{{- range $f := $p.OptionFields}}
+		{{$f.VarName}} starlark.Value
+{{- end}}
 {{- end}}
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
 {{- range $i, $p := .Call.FixedParams}}
 		"{{$p.StarlarkName}}{{if $p.IsOptional}}?{{end}}", &v{{$i}},
+{{- range $f := $p.OptionFields}}
+		"{{$f.StarlarkName}}??", &{{$f.VarName}},
+{{- end}}
 {{- end}}
 	); err != nil {
 		return nil, err
@@ -363,6 +369,15 @@ const declsTemplate = `
 			return nil, fmt.Errorf("%s: parameter {{$p.StarlarkName}}: %w", b.Name(), err)
 		}
 	}
+{{- range $f := $p.OptionFields}}
+	if {{$f.VarName}} != nil && {{$f.VarName}} != starlark.None {
+		fv, err := starlarkrt.UnpackAs[{{$f.TypeStr}}](thread, {{$f.VarName}})
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter {{$f.StarlarkName}}: %w", b.Name(), err)
+		}
+		{{$p.VarName}}.{{$f.GoName}} = fv
+	}
+{{- end}}
 {{- else}}
 	{{$p.VarName}}, err := starlarkrt.UnpackAs[{{$p.TypeStr}}](thread, v{{$i}})
 	if err != nil {

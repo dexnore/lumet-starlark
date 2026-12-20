@@ -61,6 +61,7 @@ type ParamModel struct {
 	TypeStr      string
 	ElemTypeStr  string
 	IsOptional   bool
+	OptionFields []FieldModel
 }
 
 // ResultModel describes one Go function or method return value.
