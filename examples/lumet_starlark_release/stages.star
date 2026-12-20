@@ -24,7 +24,7 @@ def base_instructions(instructions, xx_stage):
     return [
         instructions.from_("golang:" + GO_VERSION + "-alpine" + ALPINE_VERSION, as_="base"),
         instructions.run(run.exec("apk", "add", "git", "bash")),
-        instructions.copy(copy.src("/"), copy.dest("/"), from_=xx_stage),
+        instructions.copy(copy.src("/"), copy.dest("/"), from_state=xx_stage.llb),
         instructions.workdir("/src"),
         instructions.env_map({"GOFLAGS": "-mod=vendor"}),
     ]
@@ -94,6 +94,6 @@ def release_instructions(instructions, build_stage):
     return [
         instructions.from_scratch(as_="release"),
         instructions.label_map(RELEASE_LABELS),
-        instructions.copy(copy.src("/lumet-starlark"), copy.dest("/bin/lumet-starlark"), from_=build_stage),
+        instructions.copy(copy.src("/lumet-starlark"), copy.dest("/bin/lumet-starlark"), from_state=build_stage.llb),
         instructions.entrypoint("/bin/lumet-starlark"),
     ]

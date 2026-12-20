@@ -105,7 +105,7 @@ func fn_BuildStage(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 	}
-	r0, err := targetpkg.BuildStage(ctxArg, p1, p2...)
+	r0, err := buildStageWithDefaultGateway(ctxArg, p1, p2...)
 	if err != nil {
 		return nil, err
 	}

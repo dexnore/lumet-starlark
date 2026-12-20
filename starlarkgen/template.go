@@ -98,6 +98,16 @@ func withUserLocation(instr targetpkg.Instruction, sm *llb.SourceMap, ranges ...
 	return withUserConstraints(instr, sm.Location(locs))
 }
 
+// buildStageWithDefaultGateway prepends the active BuildKit gateway client
+// from ctx when available so FROM resolves image config and merges ENV by
+// default, while allowing explicit WithGatewayClient options to override it.
+func buildStageWithDefaultGateway(ctx context.Context, instrs []targetpkg.Instruction, opts ...targetpkg.StateOption) (*targetpkg.State, error) {
+	if c := starlarkrt.GatewayClientFromContext(ctx); c != nil {
+		opts = append([]targetpkg.StateOption{targetpkg.WithGatewayClient(c)}, opts...)
+	}
+	return targetpkg.BuildStage(ctx, instrs, opts...)
+}
+
 // Capture the Starlark caller while the generated builtin still has access to
 // its thread, then attach BuildKit source-location constraints to instructions.
 func init() {
@@ -438,6 +448,8 @@ func {{.WrapperName}}(thread *starlark.Thread, b *starlark.Builtin, args starlar
 {{- $invoke = "withUserConstraints" -}}
 {{- else if and (eq $.SrcImportPath "github.com/ep0ll/lumet/instructions") (eq .GoName "WithLocation") -}}
 {{- $invoke = "withUserLocation" -}}
+{{- else if and (eq $.SrcImportPath "github.com/ep0ll/lumet/instructions") (eq .GoName "BuildStage") -}}
+{{- $invoke = "buildStageWithDefaultGateway" -}}
 {{- end -}}
 {{- template "callBody" (callCtx . $invoke)}}
 }
