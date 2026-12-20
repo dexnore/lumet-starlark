@@ -70,19 +70,12 @@ func applyFrom(ctx context.Context, s *State, baseName string, opts from.Options
 	if strings.EqualFold(baseName, emptyImageName) {
 		s.LLB = llb.Scratch()
 		s.Image = newEmptyImage(platform)
-		s.BaseImage = cloneDockerImage(s.Image)
 		s.OnBuildHooks = nil
 		s.WorkdirSet = false
 		s.CmdSet = false
 		s.EntrypointSet = false
 		s.HealthcheckSet = false
-		if err := initFromBaseImage(ctx, s, opts, true); err != nil {
-			return err
-		}
-		if opts.As != "" {
-			s.AddStage(opts.As, s)
-		}
-		return nil
+		return finalizeFromStage(ctx, s, opts, true)
 	}
 
 	// 3. Check custom ContextResolver (e.g. named contexts).
@@ -94,14 +87,7 @@ func applyFrom(ctx context.Context, s *State, baseName string, opts from.Options
 			} else {
 				s.Image = newEmptyImage(platform)
 			}
-			s.BaseImage = cloneDockerImage(s.Image)
-			if err := initFromBaseImage(ctx, s, opts, img != nil); err != nil {
-				return err
-			}
-			if opts.As != "" {
-				s.AddStage(opts.As, s)
-			}
-			return nil
+			return finalizeFromStage(ctx, s, opts, img != nil)
 		}
 	}
 
@@ -117,14 +103,7 @@ func applyFrom(ctx context.Context, s *State, baseName string, opts from.Options
 		} else {
 			s.Image = newEmptyImage(platform)
 		}
-		s.BaseImage = cloneDockerImage(s.Image)
-		if err := initFromBaseImage(ctx, s, opts, img != nil); err != nil {
-			return err
-		}
-		if opts.As != "" {
-			s.AddStage(opts.As, s)
-		}
-		return nil
+		return finalizeFromStage(ctx, s, opts, img != nil)
 	}
 
 	// 5. Resolve image config via GatewayClient when available.
@@ -152,21 +131,18 @@ func applyFrom(ctx context.Context, s *State, baseName string, opts from.Options
 		}
 		s.LLB = buildImageLLB(s, resolveRef, platform, opts)
 		s.Image = cloneDockerImage(&img)
-		s.BaseImage = cloneDockerImage(s.Image)
-		if err := initFromBaseImage(ctx, s, opts, true); err != nil {
-			return err
-		}
-		if opts.As != "" {
-			s.AddStage(opts.As, s)
-		}
-		return nil
+		return finalizeFromStage(ctx, s, opts, true)
 	}
 
 	// 6. Default: construct llb.Image directly without overwriting the base image's native ENV/PATH.
 	s.LLB = buildImageLLB(s, baseName, platform, opts)
 	s.Image = newEmptyImage(platform)
+	return finalizeFromStage(ctx, s, opts, false)
+}
+
+func finalizeFromStage(ctx context.Context, s *State, opts from.Options, hasImageConfig bool) error {
 	s.BaseImage = cloneDockerImage(s.Image)
-	if err := initFromBaseImage(ctx, s, opts, false); err != nil {
+	if err := initFromBaseImage(ctx, s, opts, hasImageConfig); err != nil {
 		return err
 	}
 	if opts.As != "" {
