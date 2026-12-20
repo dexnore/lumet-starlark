@@ -2,6 +2,7 @@ package instructions
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strconv"
@@ -10,6 +11,7 @@ import (
 	"github.com/containerd/platforms"
 	"github.com/ep0ll/lumet/instructions/from"
 	"github.com/moby/buildkit/client/llb"
+	"github.com/moby/buildkit/client/llb/sourceresolver"
 	dfcommand "github.com/moby/buildkit/frontend/dockerfile/command"
 	"github.com/moby/buildkit/frontend/dockerfile/shell"
 	"github.com/moby/buildkit/util/system"
@@ -74,7 +76,7 @@ func applyFrom(ctx context.Context, s *State, baseName string, opts from.Options
 		s.CmdSet = false
 		s.EntrypointSet = false
 		s.HealthcheckSet = false
-		if err := initFromBaseImage(ctx, s, opts); err != nil {
+		if err := initFromBaseImage(ctx, s, opts, true); err != nil {
 			return err
 		}
 		if opts.As != "" {
@@ -93,7 +95,7 @@ func applyFrom(ctx context.Context, s *State, baseName string, opts from.Options
 				s.Image = newEmptyImage(platform)
 			}
 			s.BaseImage = cloneDockerImage(s.Image)
-			if err := initFromBaseImage(ctx, s, opts); err != nil {
+			if err := initFromBaseImage(ctx, s, opts, img != nil); err != nil {
 				return err
 			}
 			if opts.As != "" {
@@ -116,7 +118,7 @@ func applyFrom(ctx context.Context, s *State, baseName string, opts from.Options
 			s.Image = newEmptyImage(platform)
 		}
 		s.BaseImage = cloneDockerImage(s.Image)
-		if err := initFromBaseImage(ctx, s, opts); err != nil {
+		if err := initFromBaseImage(ctx, s, opts, img != nil); err != nil {
 			return err
 		}
 		if opts.As != "" {
@@ -125,7 +127,55 @@ func applyFrom(ctx context.Context, s *State, baseName string, opts from.Options
 		return nil
 	}
 
-	// 5. Default: construct llb.Image directly.
+	// 5. Resolve image config via GatewayClient when available.
+	if s.GatewayClient != nil {
+		imr := sourceresolver.NewImageMetaResolver(s.GatewayClient)
+		resolveRef, dgst, dt, err := imr.ResolveImageConfig(ctx, baseName, sourceresolver.Opt{
+			LogName: fmt.Sprintf("[internal] load metadata for %s", baseName),
+			ImageOpt: &sourceresolver.ResolveImageOpt{
+				Platform:    &platform,
+				ResolveMode: opts.ResolveMode.String(),
+			},
+		})
+		if err != nil {
+			return err
+		}
+		var img dockerspec.DockerOCIImage
+		if err := json.Unmarshal(dt, &img); err != nil {
+			return errors.Wrapf(err, "failed to unmarshal image config for %s", baseName)
+		}
+		if resolveRef == "" {
+			resolveRef = baseName
+		}
+		if dgst != "" && !strings.Contains(resolveRef, "@") {
+			resolveRef = resolveRef + "@" + dgst.String()
+		}
+		s.LLB = buildImageLLB(s, resolveRef, platform, opts)
+		s.Image = cloneDockerImage(&img)
+		s.BaseImage = cloneDockerImage(s.Image)
+		if err := initFromBaseImage(ctx, s, opts, true); err != nil {
+			return err
+		}
+		if opts.As != "" {
+			s.AddStage(opts.As, s)
+		}
+		return nil
+	}
+
+	// 6. Default: construct llb.Image directly without overwriting the base image's native ENV/PATH.
+	s.LLB = buildImageLLB(s, baseName, platform, opts)
+	s.Image = newEmptyImage(platform)
+	s.BaseImage = cloneDockerImage(s.Image)
+	if err := initFromBaseImage(ctx, s, opts, false); err != nil {
+		return err
+	}
+	if opts.As != "" {
+		s.AddStage(opts.As, s)
+	}
+	return nil
+}
+
+func buildImageLLB(s *State, baseName string, platform ocispecs.Platform, opts from.Options) llb.State {
 	rawCmd := fmt.Sprintf("FROM %s", baseName)
 	imgOpts := []llb.ImageOption{
 		dfCmd(rawCmd),
@@ -140,16 +190,7 @@ func applyFrom(ctx context.Context, s *State, baseName string, opts from.Options
 	for _, c := range opts.Constraints {
 		imgOpts = append(imgOpts, c)
 	}
-	s.LLB = llb.Image(baseName, imgOpts...)
-	s.Image = newEmptyImage(platform)
-	s.BaseImage = cloneDockerImage(s.Image)
-	if err := initFromBaseImage(ctx, s, opts); err != nil {
-		return err
-	}
-	if opts.As != "" {
-		s.AddStage(opts.As, s)
-	}
-	return nil
+	return llb.Image(baseName, imgOpts...)
 }
 
 func inheritStage(ctx context.Context, s *State, base *State, opts from.Options) error {
@@ -177,14 +218,16 @@ func inheritStage(ctx context.Context, s *State, base *State, opts from.Options)
 	return nil
 }
 
-func initFromBaseImage(ctx context.Context, s *State, opts from.Options) error {
-	// Ensure PATH is populated when the base image didn't define one (except Windows).
-	if _, ok := shell.EnvsFromSlice(s.Image.Config.Env).Get("PATH"); !ok && s.Platform.OS != "windows" {
-		s.Image.Config.Env = append(s.Image.Config.Env, "PATH="+system.DefaultPathEnv(s.Platform.OS))
-	}
-	for _, envStr := range s.Image.Config.Env {
-		k, v := parseKeyValue(envStr)
-		s.LLB = s.LLB.AddEnv(k, v)
+func initFromBaseImage(ctx context.Context, s *State, opts from.Options, hasImageConfig bool) error {
+	if hasImageConfig {
+		// Ensure PATH is populated when the base image didn't define one (except Windows).
+		if _, ok := shell.EnvsFromSlice(s.Image.Config.Env).Get("PATH"); !ok && s.Platform.OS != "windows" {
+			s.Image.Config.Env = append(s.Image.Config.Env, "PATH="+system.DefaultPathEnv(s.Platform.OS))
+		}
+		for _, envStr := range s.Image.Config.Env {
+			k, v := parseKeyValue(envStr)
+			s.LLB = s.LLB.AddEnv(k, v)
+		}
 	}
 	if s.Hostname != "" {
 		s.LLB = s.LLB.Hostname(s.Hostname)
