@@ -136,12 +136,27 @@ func runMain(ctx context.Context, c frontend.Client, src *Source, filename strin
 		return nil, wrapEvalError(fmt.Errorf("%s: main: %w", src.Sources().Filename, err), src.Sources(), thread)
 	}
 
-	if r, err := starlarkrt.UnpackAs[*gwclient.Result](thread, res); err == nil && r != nil {
-		return r, nil
-	}
-
-	if state, err := starlarkrt.UnpackAs[*targetpkg.State](thread, res); err == nil && state != nil {
-		return solveLLB(ctx, c, state.Finalize().LLB)
+	if gv, ok := res.(interface{ GoValue() any }); ok {
+		switch v := gv.GoValue().(type) {
+		case *gwclient.Result:
+			if v != nil {
+				return v, nil
+			}
+		case *targetpkg.State:
+			if v != nil {
+				return solveLLB(ctx, c, v.Finalize().LLB)
+			}
+		case []targetpkg.Instruction:
+			if len(v) > 0 {
+				state, err := targetpkg.BuildStage(ctx, v, targetpkg.WithGatewayClient(c))
+				if err != nil {
+					return nil, err
+				}
+				return solveLLB(ctx, c, state.Finalize().LLB)
+			}
+		case llb.State:
+			return solveLLB(ctx, c, v)
+		}
 	}
 
 	if instrs, err := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, res); err == nil && len(instrs) > 0 {
@@ -150,10 +165,6 @@ func runMain(ctx context.Context, c frontend.Client, src *Source, filename strin
 			return nil, err
 		}
 		return solveLLB(ctx, c, state.Finalize().LLB)
-	}
-
-	if st, err := starlarkrt.UnpackAs[llb.State](thread, res); err == nil {
-		return solveLLB(ctx, c, st)
 	}
 
 	return nil, fmt.Errorf("%s: main() must return *client.Result, *instructions.State, []instructions.Instruction, or llb.State", src.Sources().Filename)
@@ -166,6 +177,7 @@ func solveLLB(ctx context.Context, c frontend.Client, st llb.State) (*gwclient.R
 	}
 	return c.Solve(ctx, gwclient.SolveRequest{
 		Definition: def.ToPB(),
+		Evaluate:   true,
 	})
 }
 

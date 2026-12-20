@@ -13,9 +13,9 @@ load(
 )
 
 def main():
-    """Returns the lumet-starlark release build instructions."""
-    xx = xx_instructions(instructions)
-    base = base_instructions(instructions, xx)
-    version = version_instructions(instructions, base)
-    build = build_instructions(instructions, base, version)
-    return release_instructions(instructions, build)
+    """Returns the lumet-starlark release build stage."""
+    xx = instructions.build_stage(xx_instructions(instructions))
+    base = instructions.build_stage(base_instructions(instructions, xx))
+    version = instructions.build_stage(version_instructions(instructions, base))
+    build = instructions.build_stage(build_instructions(instructions, base, version))
+    return instructions.build_stage(release_instructions(instructions, build))
