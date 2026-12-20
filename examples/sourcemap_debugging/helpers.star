@@ -12,5 +12,5 @@ def app_steps(instructions):
     """Additional instructions whose locations point to helpers.star."""
     return [
         instructions.copy([".",], "/app/"),
-        instructions.run(["sh", "-c", "echo building app"], {}),
+        instructions.run(["sh", "-c", "echo building app"]),
     ]

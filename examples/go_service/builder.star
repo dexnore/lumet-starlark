@@ -9,10 +9,9 @@ def builder_instructions(instructions):
         instructions.workdir(APP_DIR),
         instructions.env_map(DEFAULT_ENV),
         instructions.copy(["go.mod", "go.sum"], APP_DIR + "/"),
-        instructions.run(["go", "mod", "download"], {}),
+        instructions.run(["go", "mod", "download"]),
         instructions.copy(["."], APP_DIR + "/"),
         instructions.run(
             ["go", "build", "-trimpath", "-ldflags=-s -w", "-o", BINARY_PATH, "./cmd/server"],
-            {},
         ),
     ]

@@ -14,15 +14,15 @@ load(
 def xx_instructions(instructions):
     """Cross-compilation helper stage (tonistiigi/xx)."""
     return [
-        instructions.from_("tonistiigi/xx:" + XX_VERSION, {"as": "xx"}),
+        instructions.from_("tonistiigi/xx:" + XX_VERSION, as_="xx"),
     ]
 
 def base_instructions(instructions, xx_stage):
     """Base Go + Alpine stage with xx tools installed."""
     return [
-        instructions.from_("golang:" + GO_VERSION + "-alpine" + ALPINE_VERSION, {"as": "base"}),
-        instructions.run({"args": ["apk", "add", "git", "bash"]}),
-        instructions.copy({"paths": ["/"]}, "/", {"from": xx_stage}),
+        instructions.from_("golang:" + GO_VERSION + "-alpine" + ALPINE_VERSION, as_="base"),
+        instructions.run(run.exec("apk", "add", "git", "bash")),
+        instructions.copy(copy.src("/"), copy.dest("/"), from_=xx_stage),
         instructions.workdir("/src"),
         instructions.env_map({"GOFLAGS": "-mod=vendor"}),
     ]
@@ -37,19 +37,13 @@ def version_instructions(instructions, base_stage, channel = DEFAULT_CHANNEL):
         "&& echo -n \"${VERSION}\" | tee /tmp/.version"
     )
     return [
-        instructions.from_stage(base_stage, {"as": "version"}),
+        instructions.from_stage(base_stage, as_="version"),
         instructions.arg(instructions.arg_default("CHANNEL", channel)),
         instructions.run(
-            {"args": [cmd], "prepend_shell": True},
-            {
-                "mounts": [
-                    {
-                        "type": "bind",
-                        "target": ".",
-                        "read_only": True,
-                    },
-                ],
-            },
+            run.shell(cmd),
+            mounts=[
+                run.bind_mount(".", run.read_only()),
+            ],
         ),
     ]
 
@@ -62,48 +56,39 @@ def build_instructions(instructions, base_stage, version_stage, buildtags = DEFA
         "./cmd/lumet-starlark && xx-verify --static /lumet-starlark"
     )
     return [
-        instructions.from_stage(base_stage, {"as": "build"}),
-        instructions.run({"args": ["apk", "add", "--no-cache", "file"]}),
+        instructions.from_stage(base_stage, as_="build"),
+        instructions.run(run.exec("apk", "add", "--no-cache", "file")),
         instructions.arg(instructions.arg_default("BUILDTAGS", buildtags)),
         instructions.arg(instructions.arg_default("TARGETPLATFORM", "")),
         instructions.run(
-            {"args": [cmd], "prepend_shell": True},
-            {
-                "mounts": [
-                    {
-                        "type": "bind",
-                        "target": ".",
-                        "read_only": True,
-                    },
-                    {
-                        "type": "cache",
-                        "target": "/root/.cache",
-                        "cache_sharing": "shared",
-                        "cache_id": "lumet-starlark-root-cache",
-                    },
-                    {
-                        "type": "cache",
-                        "target": "/go/pkg/mod",
-                        "cache_sharing": "shared",
-                        "cache_id": "lumet-starlark-mod-cache",
-                    },
-                    {
-                        "type": "bind",
-                        "source": "/tmp/.ldflags",
-                        "target": "/tmp/.ldflags",
-                        "from": version_stage,
-                        "read_only": True,
-                    },
-                ],
-            },
+            run.shell(cmd),
+            mounts=[
+                run.bind_mount(".", run.read_only()),
+                run.cache_mount(
+                    "/root/.cache",
+                    run.sharing(run.sharing_shared),
+                    run.cache_id("lumet-starlark-root-cache"),
+                ),
+                run.cache_mount(
+                    "/go/pkg/mod",
+                    run.sharing(run.sharing_shared),
+                    run.cache_id("lumet-starlark-mod-cache"),
+                ),
+                run.bind_mount(
+                    "/tmp/.ldflags",
+                    run.source_path("/tmp/.ldflags"),
+                    run.from_state(version_stage.llb),
+                    run.read_only(),
+                ),
+            ],
         ),
     ]
 
 def release_instructions(instructions, build_stage):
     """Minimal scratch image containing /bin/lumet-starlark and frontend labels."""
     return [
-        instructions.from_scratch({"as": "release"}),
+        instructions.from_scratch(as_="release"),
         instructions.label_map(RELEASE_LABELS),
-        instructions.copy({"paths": ["/lumet-starlark"]}, "/bin/lumet-starlark", {"from": build_stage}),
+        instructions.copy(copy.src("/lumet-starlark"), copy.dest("/bin/lumet-starlark"), from_=build_stage),
         instructions.entrypoint("/bin/lumet-starlark"),
     ]

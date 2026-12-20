@@ -13,6 +13,12 @@ import (
 	contextgen "github.com/ep0ll/lumet-starlark/starlark/gen/context"
 	gatewayclientgen "github.com/ep0ll/lumet-starlark/starlark/gen/gateway/client"
 	instructionsgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions"
+	addgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/add"
+	copygen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/copy"
+	fromgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/from"
+	healthcheckgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/healthcheck"
+	rungen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/run"
+	subrequestsgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/subrequests"
 	llbgen "github.com/ep0ll/lumet-starlark/starlark/gen/llb"
 	imagemetaresolvergen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/imagemetaresolver"
 	llbbuildgen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/llbbuild"
@@ -30,6 +36,12 @@ func predeclared() starlark.StringDict {
 		"sourceresolver":    sourceresolvergen.Module,
 		"imagemetaresolver": imagemetaresolvergen.Module,
 		"instructions":      instructionsgen.Module,
+		"add":               addgen.Module,
+		"copy":              copygen.Module,
+		"from_":             fromgen.Module,
+		"healthcheck":       healthcheckgen.Module,
+		"run":               rungen.Module,
+		"subrequests":       subrequestsgen.Module,
 		"context":           contextgen.Module,
 		"client":            gatewayclientgen.Module,
 	}
