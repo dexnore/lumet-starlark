@@ -30,7 +30,28 @@ type defaultSourceLocationInstruction struct {
 	location llb.ConstraintsOpt
 }
 
+func applyDefaultGateway(ctx context.Context, s *targetpkg.State) {
+	if s == nil || s.GatewayClient != nil {
+		return
+	}
+	if c := starlarkrt.GatewayClientFromContext(ctx); c != nil {
+		s.GatewayClient = c
+	}
+}
+
+func withDefaultGatewayClient(thread *starlark.Thread, opts []targetpkg.StateOption) []targetpkg.StateOption {
+	if c := starlarkrt.GatewayClientFromThread(thread); c != nil {
+		return append([]targetpkg.StateOption{targetpkg.WithGatewayClient(c)}, opts...)
+	}
+	return opts
+}
+
+func buildStageFromInstructions(thread *starlark.Thread, instrs []targetpkg.Instruction) (*targetpkg.State, error) {
+	return targetpkg.BuildStage(starlarkrt.ContextFromThread(thread), instrs, withDefaultGatewayClient(thread, nil)...)
+}
+
 func (d defaultSourceLocationInstruction) Apply(ctx context.Context, s *targetpkg.State) error {
+	applyDefaultGateway(ctx, s)
 	if !constraintsHaveSourceLocations(s.Constraints) && d.location != nil {
 		prev := s.Constraints
 		s.Constraints = append(append([]llb.ConstraintsOpt(nil), prev...), d.location)
@@ -97,12 +118,7 @@ func init() {
 			return reflect.ValueOf(&llbSt), true, nil
 		}
 		if instrs, err := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, v); err == nil && len(instrs) > 0 {
-			ctx := starlarkrt.ContextFromThread(thread)
-			var opts []targetpkg.StateOption
-			if c := starlarkrt.GatewayClientFromThread(thread); c != nil {
-				opts = append(opts, targetpkg.WithGatewayClient(c))
-			}
-			st, err := targetpkg.BuildStage(ctx, instrs, opts...)
+			st, err := buildStageFromInstructions(thread, instrs)
 			if err != nil {
 				return reflect.Value{}, true, err
 			}

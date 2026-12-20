@@ -16,6 +16,7 @@ import (
 	llbbuildgen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/llbbuild"
 	sourceresolvergen "github.com/ep0ll/lumet-starlark/starlark/gen/llb/sourceresolver"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	"github.com/moby/buildkit/client/llb"
 	"go.starlark.net/starlark"
 )
 
@@ -93,31 +94,7 @@ func TestReleaseExampleCarriesStagesStarLine53SourceMap(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if def.Source == nil || len(def.Source.Locations) == 0 {
-		t.Fatalf("expected source locations in LLB definition, got %#v", def.Source)
-	}
-
-	foundLine64 := false
-	for _, locations := range def.Source.Locations {
-		for _, loc := range locations.Locations {
-			if loc.SourceIndex < 0 || int(loc.SourceIndex) >= len(def.Source.Infos) {
-				continue
-			}
-			info := def.Source.Infos[loc.SourceIndex]
-			if !strings.HasSuffix(info.Filename, "stages.star") {
-				continue
-			}
-			for _, r := range loc.Ranges {
-				if r.Start != nil && r.Start.Line == 64 {
-					foundLine64 = true
-				}
-			}
-		}
-	}
-
-	if !foundLine64 {
-		t.Fatalf("expected source location in stages.star line 64, got infos=%+v locations=%+v", def.Source.Infos, def.Source.Locations)
-	}
+	assertHasStagesStarLine(t, def, 64)
 }
 
 func TestBuildStageCarriesStagesStarLine53SourceMap(t *testing.T) {
@@ -155,11 +132,14 @@ stage = instructions.build_stage(release_instructions(instructions, build))
 	if err != nil {
 		t.Fatal(err)
 	}
+	assertHasStagesStarLine(t, def, 53)
+}
+
+func assertHasStagesStarLine(t *testing.T, def *llb.Definition, wantLine int32) {
+	t.Helper()
 	if def.Source == nil || len(def.Source.Locations) == 0 {
 		t.Fatalf("expected source locations in LLB definition, got %#v", def.Source)
 	}
-
-	foundLine53 := false
 	for _, locations := range def.Source.Locations {
 		for _, loc := range locations.Locations {
 			if loc.SourceIndex < 0 || int(loc.SourceIndex) >= len(def.Source.Infos) {
@@ -170,14 +150,11 @@ stage = instructions.build_stage(release_instructions(instructions, build))
 				continue
 			}
 			for _, r := range loc.Ranges {
-				if r.Start != nil && r.Start.Line == 53 {
-					foundLine53 = true
+				if r.Start != nil && r.Start.Line == wantLine {
+					return
 				}
 			}
 		}
 	}
-
-	if !foundLine53 {
-		t.Fatalf("expected source location in stages.star line 53, got infos=%+v locations=%+v", def.Source.Infos, def.Source.Locations)
-	}
+	t.Fatalf("expected source location in stages.star line %d, got infos=%+v locations=%+v", wantLine, def.Source.Infos, def.Source.Locations)
 }

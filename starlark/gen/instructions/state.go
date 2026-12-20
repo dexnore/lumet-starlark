@@ -529,6 +529,7 @@ func fn_NewState(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tup
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 	}
+	p0 = withDefaultGatewayClient(thread, p0)
 	r0 := targetpkg.NewState(p0...)
 	return starlarkrt.FromGo(r0), nil
 }

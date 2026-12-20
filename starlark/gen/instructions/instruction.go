@@ -68,6 +68,7 @@ func fn_ApplyAll(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tup
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter instrs: %w", b.Name(), err)
 	}
+	applyDefaultGateway(ctxArg, p1)
 	err = targetpkg.ApplyAll(ctxArg, p1, p2...)
 	if err != nil {
 		return nil, err
@@ -105,6 +106,7 @@ func fn_BuildStage(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 	}
+	p2 = withDefaultGatewayClient(thread, p2)
 	r0, err := targetpkg.BuildStage(ctxArg, p1, p2...)
 	if err != nil {
 		return nil, err
