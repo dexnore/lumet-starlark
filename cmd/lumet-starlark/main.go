@@ -10,10 +10,8 @@ import (
 	"strings"
 
 	"github.com/ep0ll/lumet-starlark/frontend"
-	contextgen "github.com/ep0ll/lumet-starlark/starlark/gen/context"
-	gatewaygen "github.com/ep0ll/lumet-starlark/starlark/gen/gateway"
-	instructionsgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions"
-	llbgen "github.com/ep0ll/lumet-starlark/starlark/gen/llb"
+	"github.com/ep0ll/lumet-starlark/starlark/buildkit"
+	"github.com/ep0ll/lumet-starlark/starlark/lumet"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"github.com/ep0ll/lumet-starlark/version"
 	"github.com/moby/buildkit/frontend/gateway/grpcclient"
@@ -22,10 +20,8 @@ import (
 
 func predeclared() starlark.StringDict {
 	return starlark.StringDict{
-		"llb":          llbgen.Module,
-		"instructions": instructionsgen.Module,
-		"context":      contextgen.Module,
-		"gateway":      gatewaygen.Module,
+		"lumet":    lumet.Module,
+		"buildkit": buildkit.Module,
 	}
 }
 
