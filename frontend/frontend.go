@@ -116,6 +116,7 @@ func BuildFunc(eval EvalFunc) gwclient.BuildFunc {
 }
 
 func runMain(ctx context.Context, c frontend.Client, src *Source, filename string, data []byte, readFile ReadFileFunc, eval EvalFunc) (*gwclient.Result, error) {
+	ctx = starlarkrt.ContextWithGatewayClient(ctx, c)
 	thread, globals, err := eval(ctx, filename, data, readFile)
 	if err != nil {
 		return nil, wrapEvalError(err, src.Sources(), thread)
@@ -126,7 +127,11 @@ func runMain(ctx context.Context, c frontend.Client, src *Source, filename strin
 		return nil, errtrace.WrapSource(fmt.Errorf("%s: missing main() entrypoint", src.Sources().Filename), src.Sources(), nil)
 	}
 
-	res, err := starlark.Call(thread, fn, starlark.Tuple{starlarkrt.FromGo(c)}, nil)
+	var callArgs starlark.Tuple
+	if f, ok := fn.(*starlark.Function); ok && f.NumParams() > 0 {
+		callArgs = starlark.Tuple{starlarkrt.FromGo(c)}
+	}
+	res, err := starlark.Call(thread, fn, callArgs, nil)
 	if err != nil {
 		return nil, wrapEvalError(fmt.Errorf("%s: main: %w", src.Sources().Filename, err), src.Sources(), thread)
 	}
