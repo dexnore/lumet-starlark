@@ -15,6 +15,13 @@ type ImportSpec struct {
 	Path  string
 }
 
+// SubmoduleModel describes a direct child subpackage attached to a parent module.
+type SubmoduleModel struct {
+	Alias        string
+	ImportPath   string
+	StarlarkName string
+}
+
 // PackageModel holds all extracted declarations for one Go package.
 type PackageModel struct {
 	CommandLine        string
@@ -23,6 +30,7 @@ type PackageModel struct {
 	SrcImportPath      string
 	SrcPkgAlias        string
 	Imports            []ImportSpec
+	Submodules         []SubmoduleModel
 	Consts             []ConstModel
 	Vars               []VarModel
 	Funcs              []CallModel
@@ -52,6 +60,7 @@ type ParamModel struct {
 	StarlarkName string
 	TypeStr      string
 	ElemTypeStr  string
+	IsOptional   bool
 }
 
 // ResultModel describes one Go function or method return value.

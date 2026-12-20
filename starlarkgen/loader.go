@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -40,10 +41,36 @@ func GenerateTree(opts GeneratorOptions) ([]string, error) {
 		base = pkgs[0].PkgPath
 	}
 
-	var generated []string
+	outImportBase := "github.com/ep0ll/lumet-starlark/" + strings.TrimPrefix(filepath.ToSlash(filepath.Clean(opts.OutDir)), "./")
+
+	relByPkg := make(map[string]string, len(pkgs))
 	for _, pkg := range pkgs {
 		rel := strings.TrimPrefix(pkg.PkgPath, base)
-		rel = strings.TrimPrefix(rel, "/")
+		relByPkg[pkg.PkgPath] = strings.TrimPrefix(rel, "/")
+	}
+
+	var generated []string
+	for _, pkg := range pkgs {
+		rel := relByPkg[pkg.PkgPath]
+
+		var submodules []SubmoduleModel
+		for _, child := range pkgs {
+			childRel := relByPkg[child.PkgPath]
+			if childRel == "" || childRel == rel {
+				continue
+			}
+			parentOfChild := path.Dir(childRel)
+			if parentOfChild == "." {
+				parentOfChild = ""
+			}
+			if parentOfChild == rel {
+				submodules = append(submodules, SubmoduleModel{
+					Alias:        "sub_" + starlarkrt.StarlarkName(child.Name),
+					ImportPath:   outImportBase + "/" + childRel,
+					StarlarkName: starlarkrt.StarlarkName(child.Name),
+				})
+			}
+		}
 
 		destDir := filepath.Join(opts.OutDir, filepath.FromSlash(rel))
 		if err := os.MkdirAll(destDir, 0o755); err != nil {
@@ -88,7 +115,7 @@ func GenerateTree(opts GeneratorOptions) ([]string, error) {
 		}
 
 		var initBuf bytes.Buffer
-		if err := ext.ExtractInitFile(pkg.Types, &initBuf); err != nil {
+		if err := ext.ExtractInitFileWithSubmodules(pkg.Types, submodules, &initBuf); err != nil {
 			return nil, fmt.Errorf("extract init %s: %w", pkg.PkgPath, err)
 		}
 		initFile := filepath.Join(destDir, "zz_init.go")

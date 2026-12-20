@@ -106,6 +106,12 @@ func (e *Extractor) ExtractModuleFile(tp *types.Package, w io.Writer) error {
 
 // ExtractInitFile generates the post-registration init file for a multi-file package.
 func (e *Extractor) ExtractInitFile(tp *types.Package, w io.Writer) error {
+	return e.ExtractInitFileWithSubmodules(tp, nil, w)
+}
+
+// ExtractInitFileWithSubmodules generates the post-registration init file for a
+// multi-file package, optionally attaching direct child subpackages as submodules.
+func (e *Extractor) ExtractInitFileWithSubmodules(tp *types.Package, submodules []SubmoduleModel, w io.Writer) error {
 	dest := e.Dest
 	if dest == "" {
 		dest = tp.Name()
@@ -117,6 +123,7 @@ func (e *Extractor) ExtractInitFile(tp *types.Package, w io.Writer) error {
 	model := &PackageModel{
 		CommandLine: cmdLine,
 		DestPkg:     dest,
+		Submodules:  submodules,
 	}
 	src, err := renderTemplate(initTemplate, model)
 	if err != nil {
@@ -426,6 +433,12 @@ func buildCallModel(goName, wrapperName string, sig *types.Signature, im *import
 				StarlarkName: sName,
 				TypeStr:      types.TypeString(p.Type(), im.qualifier),
 			})
+		}
+	}
+
+	if cm.VariadicParam == nil && len(cm.FixedParams) > 0 && params.Len() > 0 {
+		if _, isStruct := params.At(params.Len() - 1).Type().Underlying().(*types.Struct); isStruct {
+			cm.FixedParams[len(cm.FixedParams)-1].IsOptional = true
 		}
 	}
 
