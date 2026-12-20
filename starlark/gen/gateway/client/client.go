@@ -3071,16 +3071,73 @@ func (w *Wrap_Client) m_Client_NewContainer(thread *starlark.Thread, b *starlark
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"req", &v0,
+		"req?", &sv0,
+		"mounts??", &opt_0,
+		"hostname??", &opt_1,
+		"net_mode??", &opt_2,
+		"extra_hosts??", &opt_3,
+		"platform??", &opt_4,
+		"constraints??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.NewContainerRequest](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p1 targetpkg.NewContainerRequest
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.NewContainerRequest](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]targetpkg.Mount](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter mounts: %w", b.Name(), err)
+		}
+		p1.Mounts = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter hostname: %w", b.Name(), err)
+		}
+		p1.Hostname = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[pb.NetMode](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter net_mode: %w", b.Name(), err)
+		}
+		p1.NetMode = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]*pb.HostIP](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter extra_hosts: %w", b.Name(), err)
+		}
+		p1.ExtraHosts = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*pb.Platform](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter platform: %w", b.Name(), err)
+		}
+		p1.Platform = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*pb.WorkerConstraints](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
+		}
+		p1.Constraints = fv
 	}
 	r0, err := w.Val.NewContainer(ctxArg, p1)
 	if err != nil {
@@ -3097,22 +3154,79 @@ func (w *Wrap_Client) m_Client_ResolveImageConfig(thread *starlark.Thread, b *st
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"ref", &v0,
-		"opt", &v1,
+		"ref", &sv0,
+		"opt?", &sv1,
+		"log_name??", &opt_0,
+		"source_policies??", &opt_1,
+		"image_opt??", &opt_2,
+		"oci_layout_opt??", &opt_3,
+		"git_opt??", &opt_4,
+		"http_opt??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[string](thread, v0)
+	p1, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter ref: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[sourceresolver.Opt](thread, v1)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+	var p2 sourceresolver.Opt
+	if sv1 != nil && sv1 != starlark.None {
+		p2, err = starlarkrt.UnpackAs[sourceresolver.Opt](thread, sv1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter log_name: %w", b.Name(), err)
+		}
+		p2.LogName = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]*moby_buildkit_v1_sourcepolicy.Policy](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter source_policies: %w", b.Name(), err)
+		}
+		p2.SourcePolicies = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*sourceresolver.ResolveImageOpt](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter image_opt: %w", b.Name(), err)
+		}
+		p2.ImageOpt = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*sourceresolver.ResolveOCILayoutOpt](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter oci_layout_opt: %w", b.Name(), err)
+		}
+		p2.OCILayoutOpt = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*sourceresolver.ResolveGitOpt](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter git_opt: %w", b.Name(), err)
+		}
+		p2.GitOpt = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*sourceresolver.ResolveHTTPOpt](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter http_opt: %w", b.Name(), err)
+		}
+		p2.HTTPOpt = fv
 	}
 	r0, r1, r2, err := w.Val.ResolveImageConfig(ctxArg, p1, p2)
 	if err != nil {
@@ -3129,22 +3243,79 @@ func (w *Wrap_Client) m_Client_ResolveSourceMetadata(thread *starlark.Thread, b 
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"op", &v0,
-		"opt", &v1,
+		"op", &sv0,
+		"opt?", &sv1,
+		"log_name??", &opt_0,
+		"source_policies??", &opt_1,
+		"image_opt??", &opt_2,
+		"oci_layout_opt??", &opt_3,
+		"git_opt??", &opt_4,
+		"http_opt??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*pb.SourceOp](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*pb.SourceOp](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter op: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[sourceresolver.Opt](thread, v1)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+	var p2 sourceresolver.Opt
+	if sv1 != nil && sv1 != starlark.None {
+		p2, err = starlarkrt.UnpackAs[sourceresolver.Opt](thread, sv1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter log_name: %w", b.Name(), err)
+		}
+		p2.LogName = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]*moby_buildkit_v1_sourcepolicy.Policy](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter source_policies: %w", b.Name(), err)
+		}
+		p2.SourcePolicies = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*sourceresolver.ResolveImageOpt](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter image_opt: %w", b.Name(), err)
+		}
+		p2.ImageOpt = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*sourceresolver.ResolveOCILayoutOpt](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter oci_layout_opt: %w", b.Name(), err)
+		}
+		p2.OCILayoutOpt = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*sourceresolver.ResolveGitOpt](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter git_opt: %w", b.Name(), err)
+		}
+		p2.GitOpt = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*sourceresolver.ResolveHTTPOpt](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter http_opt: %w", b.Name(), err)
+		}
+		p2.HTTPOpt = fv
 	}
 	r0, err := w.Val.ResolveSourceMetadata(ctxArg, p1, p2)
 	if err != nil {
@@ -3161,16 +3332,82 @@ func (w *Wrap_Client) m_Client_Solve(thread *starlark.Thread, b *starlark.Builti
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
+		opt_6 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"req", &v0,
+		"req?", &sv0,
+		"evaluate??", &opt_0,
+		"definition??", &opt_1,
+		"frontend??", &opt_2,
+		"frontend_opt??", &opt_3,
+		"frontend_inputs??", &opt_4,
+		"cache_imports??", &opt_5,
+		"source_policies??", &opt_6,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.SolveRequest](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p1 targetpkg.SolveRequest
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.SolveRequest](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[bool](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter evaluate: %w", b.Name(), err)
+		}
+		p1.Evaluate = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*pb.Definition](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter definition: %w", b.Name(), err)
+		}
+		p1.Definition = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter frontend: %w", b.Name(), err)
+		}
+		p1.Frontend = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[map[string]string](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter frontend_opt: %w", b.Name(), err)
+		}
+		p1.FrontendOpt = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[map[string]*pb.Definition](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter frontend_inputs: %w", b.Name(), err)
+		}
+		p1.FrontendInputs = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]targetpkg.CacheOptionsEntry](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter cache_imports: %w", b.Name(), err)
+		}
+		p1.CacheImports = fv
+	}
+	if opt_6 != nil && opt_6 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]*moby_buildkit_v1_sourcepolicy.Policy](thread, opt_6)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter source_policies: %w", b.Name(), err)
+		}
+		p1.SourcePolicies = fv
 	}
 	r0, err := w.Val.Solve(ctxArg, p1)
 	if err != nil {
@@ -3187,28 +3424,76 @@ func (w *Wrap_Client) m_Client_Warn(thread *starlark.Thread, b *starlark.Builtin
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
-		v2 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		sv2   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"dgst", &v0,
-		"msg", &v1,
-		"opts", &v2,
+		"dgst", &sv0,
+		"msg", &sv1,
+		"opts?", &sv2,
+		"level??", &opt_0,
+		"source_info??", &opt_1,
+		"range??", &opt_2,
+		"detail??", &opt_3,
+		"url??", &opt_4,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[digest.Digest](thread, v0)
+	p1, err := starlarkrt.UnpackAs[digest.Digest](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter dgst: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[string](thread, v1)
+	p2, err := starlarkrt.UnpackAs[string](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter msg: %w", b.Name(), err)
 	}
-	p3, err := starlarkrt.UnpackAs[targetpkg.WarnOpts](thread, v2)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+	var p3 targetpkg.WarnOpts
+	if sv2 != nil && sv2 != starlark.None {
+		p3, err = starlarkrt.UnpackAs[targetpkg.WarnOpts](thread, sv2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[int](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter level: %w", b.Name(), err)
+		}
+		p3.Level = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*pb.SourceInfo](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter source_info: %w", b.Name(), err)
+		}
+		p3.SourceInfo = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]*pb.Range](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter range: %w", b.Name(), err)
+		}
+		p3.Range = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[][]byte](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter detail: %w", b.Name(), err)
+		}
+		p3.Detail = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter url: %w", b.Name(), err)
+		}
+		p3.URL = fv
 	}
 	err = w.Val.Warn(ctxArg, p1, p2, p3)
 	if err != nil {
@@ -3563,16 +3848,37 @@ func (w *Wrap_Container) m_Container_ReadDir(thread *starlark.Thread, b *starlar
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"req", &v0,
+		"req?", &sv0,
+		"read_dir_request??", &opt_0,
+		"mount_index??", &opt_1,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.ReadDirContainerRequest](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p1 targetpkg.ReadDirContainerRequest
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.ReadDirContainerRequest](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[targetpkg.ReadDirRequest](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter read_dir_request: %w", b.Name(), err)
+		}
+		p1.ReadDirRequest = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[int](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter mount_index: %w", b.Name(), err)
+		}
+		p1.MountIndex = fv
 	}
 	r0, err := w.Val.ReadDir(ctxArg, p1)
 	if err != nil {
@@ -3589,16 +3895,37 @@ func (w *Wrap_Container) m_Container_ReadFile(thread *starlark.Thread, b *starla
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"req", &v0,
+		"req?", &sv0,
+		"read_request??", &opt_0,
+		"mount_index??", &opt_1,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.ReadContainerRequest](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p1 targetpkg.ReadContainerRequest
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.ReadContainerRequest](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[targetpkg.ReadRequest](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter read_request: %w", b.Name(), err)
+		}
+		p1.ReadRequest = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[int](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter mount_index: %w", b.Name(), err)
+		}
+		p1.MountIndex = fv
 	}
 	r0, err := w.Val.ReadFile(ctxArg, p1)
 	if err != nil {
@@ -3632,16 +3959,118 @@ func (w *Wrap_Container) m_Container_Start(thread *starlark.Thread, b *starlark.
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0    starlark.Value
+		opt_0  starlark.Value
+		opt_1  starlark.Value
+		opt_2  starlark.Value
+		opt_3  starlark.Value
+		opt_4  starlark.Value
+		opt_5  starlark.Value
+		opt_6  starlark.Value
+		opt_7  starlark.Value
+		opt_8  starlark.Value
+		opt_9  starlark.Value
+		opt_10 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"a1", &v0,
+		"a1?", &sv0,
+		"args??", &opt_0,
+		"env??", &opt_1,
+		"secret_env??", &opt_2,
+		"user??", &opt_3,
+		"cwd??", &opt_4,
+		"tty??", &opt_5,
+		"stdin??", &opt_6,
+		"stdout??", &opt_7,
+		"stderr??", &opt_8,
+		"security_mode??", &opt_9,
+		"remove_mount_stubs_recursive??", &opt_10,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.StartRequest](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter a1: %w", b.Name(), err)
+	var p1 targetpkg.StartRequest
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.StartRequest](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter a1: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter args: %w", b.Name(), err)
+		}
+		p1.Args = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]string](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter env: %w", b.Name(), err)
+		}
+		p1.Env = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]*pb.SecretEnv](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter secret_env: %w", b.Name(), err)
+		}
+		p1.SecretEnv = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter user: %w", b.Name(), err)
+		}
+		p1.User = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter cwd: %w", b.Name(), err)
+		}
+		p1.Cwd = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[bool](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter tty: %w", b.Name(), err)
+		}
+		p1.Tty = fv
+	}
+	if opt_6 != nil && opt_6 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[io.ReadCloser](thread, opt_6)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter stdin: %w", b.Name(), err)
+		}
+		p1.Stdin = fv
+	}
+	if opt_7 != nil && opt_7 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[io.WriteCloser](thread, opt_7)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter stdout: %w", b.Name(), err)
+		}
+		p1.Stdout = fv
+	}
+	if opt_8 != nil && opt_8 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[io.WriteCloser](thread, opt_8)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter stderr: %w", b.Name(), err)
+		}
+		p1.Stderr = fv
+	}
+	if opt_9 != nil && opt_9 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[pb.SecurityMode](thread, opt_9)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter security_mode: %w", b.Name(), err)
+		}
+		p1.SecurityMode = fv
+	}
+	if opt_10 != nil && opt_10 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[bool](thread, opt_10)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter remove_mount_stubs_recursive: %w", b.Name(), err)
+		}
+		p1.RemoveMountStubsRecursive = fv
 	}
 	r0, err := w.Val.Start(ctxArg, p1)
 	if err != nil {
@@ -3658,16 +4087,37 @@ func (w *Wrap_Container) m_Container_StatFile(thread *starlark.Thread, b *starla
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"req", &v0,
+		"req?", &sv0,
+		"stat_request??", &opt_0,
+		"mount_index??", &opt_1,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.StatContainerRequest](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p1 targetpkg.StatContainerRequest
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.StatContainerRequest](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[targetpkg.StatRequest](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter stat_request: %w", b.Name(), err)
+		}
+		p1.StatRequest = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[int](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter mount_index: %w", b.Name(), err)
+		}
+		p1.MountIndex = fv
 	}
 	r0, err := w.Val.StatFile(ctxArg, p1)
 	if err != nil {
@@ -3953,16 +4403,37 @@ func (w *Wrap_ContainerProcess) m_ContainerProcess_Resize(thread *starlark.Threa
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"size", &v0,
+		"size?", &sv0,
+		"rows??", &opt_0,
+		"cols??", &opt_1,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.WinSize](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter size: %w", b.Name(), err)
+	var p1 targetpkg.WinSize
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.WinSize](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter size: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[uint32](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter rows: %w", b.Name(), err)
+		}
+		p1.Rows = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[uint32](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter cols: %w", b.Name(), err)
+		}
+		p1.Cols = fv
 	}
 	err = w.Val.Resize(ctxArg, p1)
 	if err != nil {
@@ -3979,14 +4450,14 @@ func (w *Wrap_ContainerProcess) m_ContainerProcess_Signal(thread *starlark.Threa
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"sig", &v0,
+		"sig", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[syscall.Signal](thread, v0)
+	p1, err := starlarkrt.UnpackAs[syscall.Signal](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter sig: %w", b.Name(), err)
 	}
@@ -4238,16 +4709,37 @@ func (w *Wrap_Reference) m_Reference_ReadDir(thread *starlark.Thread, b *starlar
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"req", &v0,
+		"req?", &sv0,
+		"path??", &opt_0,
+		"include_pattern??", &opt_1,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.ReadDirRequest](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p1 targetpkg.ReadDirRequest
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.ReadDirRequest](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter path: %w", b.Name(), err)
+		}
+		p1.Path = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter include_pattern: %w", b.Name(), err)
+		}
+		p1.IncludePattern = fv
 	}
 	r0, err := w.Val.ReadDir(ctxArg, p1)
 	if err != nil {
@@ -4264,16 +4756,37 @@ func (w *Wrap_Reference) m_Reference_ReadFile(thread *starlark.Thread, b *starla
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"req", &v0,
+		"req?", &sv0,
+		"filename??", &opt_0,
+		"range??", &opt_1,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.ReadRequest](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p1 targetpkg.ReadRequest
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.ReadRequest](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter filename: %w", b.Name(), err)
+		}
+		p1.Filename = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*targetpkg.FileRange](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter range: %w", b.Name(), err)
+		}
+		p1.Range = fv
 	}
 	r0, err := w.Val.ReadFile(ctxArg, p1)
 	if err != nil {
@@ -4290,16 +4803,28 @@ func (w *Wrap_Reference) m_Reference_StatFile(thread *starlark.Thread, b *starla
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"req", &v0,
+		"req?", &sv0,
+		"path??", &opt_0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.StatRequest](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p1 targetpkg.StatRequest
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.StatRequest](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter path: %w", b.Name(), err)
+		}
+		p1.Path = fv
 	}
 	r0, err := w.Val.StatFile(ctxArg, p1)
 	if err != nil {

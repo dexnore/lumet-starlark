@@ -47,14 +47,14 @@ func fn_Label(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple,
 func fn_LabelMap(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"m", &v0,
+		"m", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[map[string]string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[map[string]string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter m: %w", b.Name(), err)
 	}

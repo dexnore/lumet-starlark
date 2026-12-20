@@ -36,32 +36,32 @@ func init() {
 func fn_NewSourceMap(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
-		v2 starlark.Value
-		v3 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
+		sv2 starlark.Value
+		sv3 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"st", &v0,
-		"filename", &v1,
-		"lang", &v2,
-		"dt", &v3,
+		"st", &sv0,
+		"filename", &sv1,
+		"lang", &sv2,
+		"dt", &sv3,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[*targetpkg.State](thread, v0)
+	p0, err := starlarkrt.UnpackAs[*targetpkg.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter st: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[string](thread, v1)
+	p1, err := starlarkrt.UnpackAs[string](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter filename: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[string](thread, v2)
+	p2, err := starlarkrt.UnpackAs[string](thread, sv2)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter lang: %w", b.Name(), err)
 	}
-	p3, err := starlarkrt.UnpackAs[[]byte](thread, v3)
+	p3, err := starlarkrt.UnpackAs[[]byte](thread, sv3)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter dt: %w", b.Name(), err)
 	}
@@ -258,14 +258,14 @@ func (w *Wrap_SourceMap) SetField(name string, val starlark.Value) error {
 func (w *Wrap_SourceMap) m_SourceMap_Location(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"r", &v0,
+		"r", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[[]*pb.Range](thread, v0)
+	p0, err := starlarkrt.UnpackAs[[]*pb.Range](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter r: %w", b.Name(), err)
 	}

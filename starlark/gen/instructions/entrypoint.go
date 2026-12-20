@@ -46,14 +46,14 @@ func fn_Entrypoint(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 func fn_EntrypointShell(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"cmd", &v0,
+		"cmd", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter cmd: %w", b.Name(), err)
 	}

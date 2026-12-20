@@ -32,14 +32,14 @@ func init() {
 func fn_WithMetaResolver(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"mr", &v0,
+		"mr", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[targetpkg.ImageMetaResolver](thread, v0)
+	p0, err := starlarkrt.UnpackAs[targetpkg.ImageMetaResolver](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter mr: %w", b.Name(), err)
 	}
@@ -50,14 +50,14 @@ func fn_WithMetaResolver(thread *starlark.Thread, b *starlark.Builtin, args star
 func fn_ResolveDigest(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"v", &v0,
+		"v", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[bool](thread, v0)
+	p0, err := starlarkrt.UnpackAs[bool](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter v: %w", b.Name(), err)
 	}
@@ -68,14 +68,14 @@ func fn_ResolveDigest(thread *starlark.Thread, b *starlark.Builtin, args starlar
 func fn_WithLayerLimit(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"l", &v0,
+		"l", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[int](thread, v0)
+	p0, err := starlarkrt.UnpackAs[int](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter l: %w", b.Name(), err)
 	}
@@ -86,14 +86,14 @@ func fn_WithLayerLimit(thread *starlark.Thread, b *starlark.Builtin, args starla
 func fn_WithImageChecksum(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"dgst", &v0,
+		"dgst", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[digest.Digest](thread, v0)
+	p0, err := starlarkrt.UnpackAs[digest.Digest](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter dgst: %w", b.Name(), err)
 	}

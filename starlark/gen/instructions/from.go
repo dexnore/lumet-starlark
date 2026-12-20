@@ -7,6 +7,8 @@ import (
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet/instructions/from"
+	"github.com/moby/buildkit/client/llb"
+	"github.com/opencontainers/image-spec/specs-go/v1"
 	"go.starlark.net/starlark"
 )
 
@@ -29,22 +31,79 @@ func init() {
 func fn_From(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"image", &v0,
-		"opts", &v1,
+		"image", &sv0,
+		"opts?", &sv1,
+		"as_??", &opt_0,
+		"platform??", &opt_1,
+		"reset??", &opt_2,
+		"resolve_mode??", &opt_3,
+		"image_opts??", &opt_4,
+		"constraints??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter image: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[from.Options](thread, v1)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+	var p1 from.Options
+	if sv1 != nil && sv1 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[from.Options](thread, sv1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter as_: %w", b.Name(), err)
+		}
+		p1.As = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*v1.Platform](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter platform: %w", b.Name(), err)
+		}
+		p1.Platform = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]from.ResetKey](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter reset: %w", b.Name(), err)
+		}
+		p1.Reset = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[llb.ResolveMode](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter resolve_mode: %w", b.Name(), err)
+		}
+		p1.ResolveMode = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]llb.ImageOption](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter image_opts: %w", b.Name(), err)
+		}
+		p1.ImageOpts = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
+		}
+		p1.Constraints = fv
 	}
 	r0 := targetpkg.From(p0, p1)
 	return starlarkrt.FromGoAt(thread, r0), nil
@@ -53,16 +112,73 @@ func fn_From(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, 
 func fn_FromScratch(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"opts", &v0,
+		"opts?", &sv0,
+		"as_??", &opt_0,
+		"platform??", &opt_1,
+		"reset??", &opt_2,
+		"resolve_mode??", &opt_3,
+		"image_opts??", &opt_4,
+		"constraints??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[from.Options](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+	var p0 from.Options
+	if sv0 != nil && sv0 != starlark.None {
+		p0, err = starlarkrt.UnpackAs[from.Options](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter as_: %w", b.Name(), err)
+		}
+		p0.As = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*v1.Platform](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter platform: %w", b.Name(), err)
+		}
+		p0.Platform = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]from.ResetKey](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter reset: %w", b.Name(), err)
+		}
+		p0.Reset = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[llb.ResolveMode](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter resolve_mode: %w", b.Name(), err)
+		}
+		p0.ResolveMode = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]llb.ImageOption](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter image_opts: %w", b.Name(), err)
+		}
+		p0.ImageOpts = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
+		}
+		p0.Constraints = fv
 	}
 	r0 := targetpkg.FromScratch(p0)
 	return starlarkrt.FromGoAt(thread, r0), nil
@@ -71,29 +187,79 @@ func fn_FromScratch(thread *starlark.Thread, b *starlark.Builtin, args starlark.
 func fn_FromStage(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"base", &v0,
-		"opts", &v1,
+		"base", &sv0,
+		"opts?", &sv1,
+		"as_??", &opt_0,
+		"platform??", &opt_1,
+		"reset??", &opt_2,
+		"resolve_mode??", &opt_3,
+		"image_opts??", &opt_4,
+		"constraints??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[*targetpkg.State](thread, v0)
+	p0, err := starlarkrt.UnpackAs[*targetpkg.State](thread, sv0)
 	if err != nil {
-		instrs, listErr := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, v0)
-		if listErr != nil || len(instrs) == 0 {
-			return nil, fmt.Errorf("%s: parameter base: %w", b.Name(), err)
-		}
-		p0, listErr = buildStageFromInstructions(thread, instrs)
-		if listErr != nil {
-			return nil, fmt.Errorf("%s: parameter base: %w", b.Name(), listErr)
+		return nil, fmt.Errorf("%s: parameter base: %w", b.Name(), err)
+	}
+	var p1 from.Options
+	if sv1 != nil && sv1 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[from.Options](thread, sv1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 		}
 	}
-	p1, err := starlarkrt.UnpackAs[from.Options](thread, v1)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter as_: %w", b.Name(), err)
+		}
+		p1.As = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*v1.Platform](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter platform: %w", b.Name(), err)
+		}
+		p1.Platform = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]from.ResetKey](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter reset: %w", b.Name(), err)
+		}
+		p1.Reset = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[llb.ResolveMode](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter resolve_mode: %w", b.Name(), err)
+		}
+		p1.ResolveMode = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]llb.ImageOption](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter image_opts: %w", b.Name(), err)
+		}
+		p1.ImageOpts = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
+		}
+		p1.Constraints = fv
 	}
 	r0 := targetpkg.FromStage(p0, p1)
 	return starlarkrt.FromGoAt(thread, r0), nil

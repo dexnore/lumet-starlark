@@ -8,6 +8,7 @@ import (
 	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet/instructions/add"
 	"github.com/ep0ll/lumet/instructions/copy"
+	"github.com/moby/buildkit/client/llb"
 	"go.starlark.net/starlark"
 )
 
@@ -29,28 +30,103 @@ func init() {
 func fn_Copy(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
-		v2 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		sv2   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
+		opt_6 starlark.Value
+		opt_7 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"src", &v0,
-		"dest", &v1,
-		"opts", &v2,
+		"src", &sv0,
+		"dest", &sv1,
+		"opts?", &sv2,
+		"from_??", &opt_0,
+		"from_state??", &opt_1,
+		"chown??", &opt_2,
+		"chmod??", &opt_3,
+		"link??", &opt_4,
+		"exclude??", &opt_5,
+		"parents??", &opt_6,
+		"constraints??", &opt_7,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[copy.Source](thread, v0)
+	p0, err := starlarkrt.UnpackAs[copy.Source](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter src: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[copy.Destination](thread, v1)
+	p1, err := starlarkrt.UnpackAs[copy.Destination](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter dest: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[copy.Options](thread, v2)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+	var p2 copy.Options
+	if sv2 != nil && sv2 != starlark.None {
+		p2, err = starlarkrt.UnpackAs[copy.Options](thread, sv2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter from_: %w", b.Name(), err)
+		}
+		p2.From = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*llb.State](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter from_state: %w", b.Name(), err)
+		}
+		p2.FromState = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter chown: %w", b.Name(), err)
+		}
+		p2.Chown = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter chmod: %w", b.Name(), err)
+		}
+		p2.Chmod = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[bool](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter link: %w", b.Name(), err)
+		}
+		p2.Link = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]string](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter exclude: %w", b.Name(), err)
+		}
+		p2.Exclude = fv
+	}
+	if opt_6 != nil && opt_6 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[bool](thread, opt_6)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter parents: %w", b.Name(), err)
+		}
+		p2.Parents = fv
+	}
+	if opt_7 != nil && opt_7 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, opt_7)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
+		}
+		p2.Constraints = fv
 	}
 	r0 := targetpkg.Copy(p0, p1, p2)
 	return starlarkrt.FromGoAt(thread, r0), nil
@@ -59,28 +135,103 @@ func fn_Copy(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, 
 func fn_Add(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
-		v2 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		sv2   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
+		opt_6 starlark.Value
+		opt_7 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"src", &v0,
-		"dest", &v1,
-		"opts", &v2,
+		"src", &sv0,
+		"dest", &sv1,
+		"opts?", &sv2,
+		"chown??", &opt_0,
+		"chmod??", &opt_1,
+		"link??", &opt_2,
+		"exclude??", &opt_3,
+		"keep_git_dir??", &opt_4,
+		"checksum??", &opt_5,
+		"unpack??", &opt_6,
+		"constraints??", &opt_7,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[add.Source](thread, v0)
+	p0, err := starlarkrt.UnpackAs[add.Source](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter src: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[add.Destination](thread, v1)
+	p1, err := starlarkrt.UnpackAs[add.Destination](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter dest: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[add.Options](thread, v2)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+	var p2 add.Options
+	if sv2 != nil && sv2 != starlark.None {
+		p2, err = starlarkrt.UnpackAs[add.Options](thread, sv2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter chown: %w", b.Name(), err)
+		}
+		p2.Chown = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter chmod: %w", b.Name(), err)
+		}
+		p2.Chmod = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[bool](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter link: %w", b.Name(), err)
+		}
+		p2.Link = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]string](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter exclude: %w", b.Name(), err)
+		}
+		p2.Exclude = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*bool](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter keep_git_dir: %w", b.Name(), err)
+		}
+		p2.KeepGitDir = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter checksum: %w", b.Name(), err)
+		}
+		p2.Checksum = fv
+	}
+	if opt_6 != nil && opt_6 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*bool](thread, opt_6)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter unpack: %w", b.Name(), err)
+		}
+		p2.Unpack = fv
+	}
+	if opt_7 != nil && opt_7 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, opt_7)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
+		}
+		p2.Constraints = fv
 	}
 	r0 := targetpkg.Add(p0, p1, p2)
 	return starlarkrt.FromGoAt(thread, r0), nil

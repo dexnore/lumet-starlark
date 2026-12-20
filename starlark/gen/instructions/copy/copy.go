@@ -70,20 +70,20 @@ func fn_Src(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, k
 func fn_Reader(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"name", &v0,
-		"r", &v1,
+		"name", &sv0,
+		"r", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[io.Reader](thread, v1)
+	p1, err := starlarkrt.UnpackAs[io.Reader](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter r: %w", b.Name(), err)
 	}
@@ -94,20 +94,20 @@ func fn_Reader(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple
 func fn_ExpandReader(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"name", &v0,
-		"r", &v1,
+		"name", &sv0,
+		"r", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[io.Reader](thread, v1)
+	p1, err := starlarkrt.UnpackAs[io.Reader](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter r: %w", b.Name(), err)
 	}
@@ -118,20 +118,20 @@ func fn_ExpandReader(thread *starlark.Thread, b *starlark.Builtin, args starlark
 func fn_Bytes(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"name", &v0,
-		"data", &v1,
+		"name", &sv0,
+		"data", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[[]byte](thread, v1)
+	p1, err := starlarkrt.UnpackAs[[]byte](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter data: %w", b.Name(), err)
 	}
@@ -142,20 +142,20 @@ func fn_Bytes(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple,
 func fn_String(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"name", &v0,
-		"data", &v1,
+		"name", &sv0,
+		"data", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[string](thread, v1)
+	p1, err := starlarkrt.UnpackAs[string](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter data: %w", b.Name(), err)
 	}
@@ -185,14 +185,14 @@ func fn_Merge(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple,
 func fn_Dest(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"path", &v0,
+		"path", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter path: %w", b.Name(), err)
 	}

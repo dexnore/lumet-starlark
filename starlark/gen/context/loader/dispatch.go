@@ -49,16 +49,82 @@ func fn_Load(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, 
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
+		opt_6 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"req", &v0,
+		"req?", &sv0,
+		"input??", &opt_0,
+		"name??", &opt_1,
+		"name_with_platform??", &opt_2,
+		"client??", &opt_3,
+		"opt??", &opt_4,
+		"depth??", &opt_5,
+		"retry_handler??", &opt_6,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.Request](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p1 targetpkg.Request
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.Request](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter input: %w", b.Name(), err)
+		}
+		p1.Input = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
+		}
+		p1.Name = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter name_with_platform: %w", b.Name(), err)
+		}
+		p1.NameWithPlatform = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[frontend.Client](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter client: %w", b.Name(), err)
+		}
+		p1.Client = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[targetpkg.ContextOpt](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+		}
+		p1.Opt = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[int](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter depth: %w", b.Name(), err)
+		}
+		p1.Depth = fv
+	}
+	if opt_6 != nil && opt_6 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[targetpkg.RequestRetry](thread, opt_6)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter retry_handler: %w", b.Name(), err)
+		}
+		p1.RetryHandler = fv
 	}
 	r0, r1, err := targetpkg.Load(ctxArg, p1)
 	if err != nil {
@@ -75,16 +141,82 @@ func fn_SourceType(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
+		opt_6 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"req", &v0,
+		"req?", &sv0,
+		"input??", &opt_0,
+		"name??", &opt_1,
+		"name_with_platform??", &opt_2,
+		"client??", &opt_3,
+		"opt??", &opt_4,
+		"depth??", &opt_5,
+		"retry_handler??", &opt_6,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.Request](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p1 targetpkg.Request
+	if sv0 != nil && sv0 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.Request](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter input: %w", b.Name(), err)
+		}
+		p1.Input = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
+		}
+		p1.Name = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter name_with_platform: %w", b.Name(), err)
+		}
+		p1.NameWithPlatform = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[frontend.Client](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter client: %w", b.Name(), err)
+		}
+		p1.Client = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[targetpkg.ContextOpt](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+		}
+		p1.Opt = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[int](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter depth: %w", b.Name(), err)
+		}
+		p1.Depth = fv
+	}
+	if opt_6 != nil && opt_6 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[targetpkg.RequestRetry](thread, opt_6)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter retry_handler: %w", b.Name(), err)
+		}
+		p1.RetryHandler = fv
 	}
 	r0, r1, err := targetpkg.SourceType(ctxArg, p1)
 	if err != nil {
@@ -386,14 +518,14 @@ func (w *Wrap_RequestRetryFunc) AttrNames() []string {
 func (w *Wrap_RequestRetryFunc) m_RequestRetryFunc_Retry(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"new_input", &v0,
+		"new_input", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter new_input: %w", b.Name(), err)
 	}
@@ -532,14 +664,14 @@ func (w *Wrap_RequestRetry) AttrNames() []string {
 func (w *Wrap_RequestRetry) m_RequestRetry_Retry(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"new_input", &v0,
+		"new_input", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter new_input: %w", b.Name(), err)
 	}

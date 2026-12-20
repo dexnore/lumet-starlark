@@ -33,14 +33,14 @@ func init() {
 func fn_NewDefinitionOp(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"def_", &v0,
+		"def_", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[*pb.Definition](thread, v0)
+	p0, err := starlarkrt.UnpackAs[*pb.Definition](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter def_: %w", b.Name(), err)
 	}
@@ -168,14 +168,14 @@ func (w *Wrap_DefinitionOp) m_DefinitionOp_Marshal(thread *starlark.Thread, b *s
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"c", &v0,
+		"c", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
 	}
@@ -203,14 +203,14 @@ func (w *Wrap_DefinitionOp) m_DefinitionOp_ToInput(thread *starlark.Thread, b *s
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"c", &v0,
+		"c", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
 	}
@@ -229,14 +229,14 @@ func (w *Wrap_DefinitionOp) m_DefinitionOp_Validate(thread *starlark.Thread, b *
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"a1", &v0,
+		"a1", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter a1: %w", b.Name(), err)
 	}
@@ -255,14 +255,14 @@ func (w *Wrap_DefinitionOp) m_DefinitionOp_Vertex(thread *starlark.Thread, b *st
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"a1", &v0,
+		"a1", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter a1: %w", b.Name(), err)
 	}

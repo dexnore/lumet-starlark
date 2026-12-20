@@ -7,6 +7,7 @@ import (
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet/instructions/run"
+	"github.com/moby/buildkit/client/llb"
 	"go.starlark.net/starlark"
 )
 
@@ -27,22 +28,88 @@ func init() {
 func fn_Run(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
+		opt_6 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"cmd", &v0,
-		"opts", &v1,
+		"cmd", &sv0,
+		"opts?", &sv1,
+		"mounts??", &opt_0,
+		"network??", &opt_1,
+		"security??", &opt_2,
+		"devices??", &opt_3,
+		"ignore_cache??", &opt_4,
+		"custom_name??", &opt_5,
+		"constraints??", &opt_6,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[run.Command](thread, v0)
+	p0, err := starlarkrt.UnpackAs[run.Command](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter cmd: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[run.Options](thread, v1)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+	var p1 run.Options
+	if sv1 != nil && sv1 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[run.Options](thread, sv1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]run.Mount](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter mounts: %w", b.Name(), err)
+		}
+		p1.Mounts = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[run.NetworkMode](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter network: %w", b.Name(), err)
+		}
+		p1.Network = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[run.SecurityMode](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter security: %w", b.Name(), err)
+		}
+		p1.Security = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]run.Device](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter devices: %w", b.Name(), err)
+		}
+		p1.Devices = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[bool](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter ignore_cache: %w", b.Name(), err)
+		}
+		p1.IgnoreCache = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter custom_name: %w", b.Name(), err)
+		}
+		p1.CustomName = fv
+	}
+	if opt_6 != nil && opt_6 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]llb.ConstraintsOpt](thread, opt_6)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
+		}
+		p1.Constraints = fv
 	}
 	r0 := targetpkg.Run(p0, p1)
 	return starlarkrt.FromGoAt(thread, r0), nil

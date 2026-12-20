@@ -31,14 +31,14 @@ func init() {
 func fn_Outline(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"s", &v0,
+		"s", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[*instructions.State](thread, v0)
+	p0, err := starlarkrt.UnpackAs[*instructions.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter s: %w", b.Name(), err)
 	}
@@ -54,14 +54,14 @@ func fn_ConvertLLB(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"s", &v0,
+		"s", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*instructions.State](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*instructions.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter s: %w", b.Name(), err)
 	}
@@ -75,14 +75,14 @@ func fn_ConvertLLB(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 func fn_ListTargets(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"s", &v0,
+		"s", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[*instructions.State](thread, v0)
+	p0, err := starlarkrt.UnpackAs[*instructions.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter s: %w", b.Name(), err)
 	}
@@ -93,14 +93,14 @@ func fn_ListTargets(thread *starlark.Thread, b *starlark.Builtin, args starlark.
 func fn_Lint(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"s", &v0,
+		"s", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[*instructions.State](thread, v0)
+	p0, err := starlarkrt.UnpackAs[*instructions.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter s: %w", b.Name(), err)
 	}

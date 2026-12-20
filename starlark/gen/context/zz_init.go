@@ -2,8 +2,35 @@
 
 package context
 
+import (
+	archive "github.com/ep0ll/lumet-starlark/starlark/gen/context/archive"
+	llbutil "github.com/ep0ll/lumet-starlark/starlark/gen/context/llbutil"
+	loader "github.com/ep0ll/lumet-starlark/starlark/gen/context/loader"
+	localoutput "github.com/ep0ll/lumet-starlark/starlark/gen/context/localoutput"
+	lumet "github.com/ep0ll/lumet-starlark/starlark/gen/context/lumet"
+	namedcontext "github.com/ep0ll/lumet-starlark/starlark/gen/context/namedcontext"
+)
+
 func init() {
 	for _, fn := range postInits {
 		fn()
+	}
+	if _, exists := Module.Members["archive"]; !exists {
+		Module.Members["archive"] = archive.Module
+	}
+	if _, exists := Module.Members["llbutil"]; !exists {
+		Module.Members["llbutil"] = llbutil.Module
+	}
+	if _, exists := Module.Members["loader"]; !exists {
+		Module.Members["loader"] = loader.Module
+	}
+	if _, exists := Module.Members["localoutput"]; !exists {
+		Module.Members["localoutput"] = localoutput.Module
+	}
+	if _, exists := Module.Members["lumet"]; !exists {
+		Module.Members["lumet"] = lumet.Module
+	}
+	if _, exists := Module.Members["namedcontext"]; !exists {
+		Module.Members["namedcontext"] = namedcontext.Module
 	}
 }

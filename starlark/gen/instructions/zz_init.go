@@ -2,8 +2,35 @@
 
 package instructions
 
+import (
+	add "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/add"
+	copy "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/copy"
+	from_ "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/from"
+	healthcheck "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/healthcheck"
+	run "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/run"
+	subrequests "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/subrequests"
+)
+
 func init() {
 	for _, fn := range postInits {
 		fn()
+	}
+	if _, exists := Module.Members["add"]; !exists {
+		Module.Members["add"] = add.Module
+	}
+	if _, exists := Module.Members["copy"]; !exists {
+		Module.Members["copy"] = copy.Module
+	}
+	if _, exists := Module.Members["from_"]; !exists {
+		Module.Members["from_"] = from_.Module
+	}
+	if _, exists := Module.Members["healthcheck"]; !exists {
+		Module.Members["healthcheck"] = healthcheck.Module
+	}
+	if _, exists := Module.Members["run"]; !exists {
+		Module.Members["run"] = run.Module
+	}
+	if _, exists := Module.Members["subrequests"]; !exists {
+		Module.Members["subrequests"] = subrequests.Module
 	}
 }

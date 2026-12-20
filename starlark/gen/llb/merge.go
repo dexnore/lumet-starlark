@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	targetpkg "github.com/moby/buildkit/client/llb"
+	"github.com/moby/buildkit/util/apicaps"
+	"github.com/opencontainers/image-spec/specs-go/v1"
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
 )
@@ -33,22 +35,79 @@ func init() {
 func fn_NewMerge(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"inputs", &v0,
-		"c", &v1,
+		"inputs", &sv0,
+		"c?", &sv1,
+		"platform??", &opt_0,
+		"worker_constraints??", &opt_1,
+		"metadata??", &opt_2,
+		"local_unique_id??", &opt_3,
+		"caps??", &opt_4,
+		"source_locations??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[[]targetpkg.State](thread, v0)
+	p0, err := starlarkrt.UnpackAs[[]targetpkg.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter inputs: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.Constraints](thread, v1)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
+	var p1 targetpkg.Constraints
+	if sv1 != nil && sv1 != starlark.None {
+		p1, err = starlarkrt.UnpackAs[targetpkg.Constraints](thread, sv1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*v1.Platform](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter platform: %w", b.Name(), err)
+		}
+		p1.Platform = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]string](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter worker_constraints: %w", b.Name(), err)
+		}
+		p1.WorkerConstraints = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[targetpkg.OpMetadata](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter metadata: %w", b.Name(), err)
+		}
+		p1.Metadata = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter local_unique_id: %w", b.Name(), err)
+		}
+		p1.LocalUniqueID = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*apicaps.CapSet](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter caps: %w", b.Name(), err)
+		}
+		p1.Caps = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]*targetpkg.SourceLocation](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter source_locations: %w", b.Name(), err)
+		}
+		p1.SourceLocations = fv
 	}
 	r0 := targetpkg.NewMerge(p0, p1)
 	return starlarkrt.FromGo(r0), nil
@@ -62,16 +121,16 @@ func fn_Merge(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple,
 		return nil, err
 	}
 	var (
-		v0   starlark.Value
+		sv0  starlark.Value
 		vVar starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
-		"inputs", &v0,
+		"inputs", &sv0,
 		"opts?", &vVar,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[[]targetpkg.State](thread, v0)
+	p0, err := starlarkrt.UnpackAs[[]targetpkg.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter inputs: %w", b.Name(), err)
 	}
@@ -194,14 +253,14 @@ func (w *Wrap_MergeOp) m_MergeOp_Marshal(thread *starlark.Thread, b *starlark.Bu
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"constraints", &v0,
+		"constraints", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
 	}
@@ -229,14 +288,14 @@ func (w *Wrap_MergeOp) m_MergeOp_Validate(thread *starlark.Thread, b *starlark.B
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"constraints", &v0,
+		"constraints", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
 	}

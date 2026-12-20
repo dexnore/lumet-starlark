@@ -54,22 +54,22 @@ func fn_LoadDefinition(thread *starlark.Thread, b *starlark.Builtin, args starla
 		return nil, err
 	}
 	var (
-		v0   starlark.Value
-		v1   starlark.Value
+		sv0  starlark.Value
+		sv1  starlark.Value
 		vVar starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
-		"st", &v0,
-		"c", &v1,
+		"st", &sv0,
+		"c", &sv1,
 		"candidates?", &vVar,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[llb.State](thread, v0)
+	p1, err := starlarkrt.UnpackAs[llb.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter st: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[client.Client](thread, v1)
+	p2, err := starlarkrt.UnpackAs[client.Client](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
 	}
@@ -87,16 +87,19 @@ func fn_LoadDefinition(thread *starlark.Thread, b *starlark.Builtin, args starla
 func fn_UnderLumet(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"st", &v0,
+		"st?", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[llb.State](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter st: %w", b.Name(), err)
+	var p0 llb.State
+	if sv0 != nil && sv0 != starlark.None {
+		p0, err = starlarkrt.UnpackAs[llb.State](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter st: %w", b.Name(), err)
+		}
 	}
 	r0 := targetpkg.UnderLumet(p0)
 	return starlarkrt.FromGo(r0), nil

@@ -37,20 +37,20 @@ func fn_ReadFile(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tup
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"ref", &v0,
-		"filename", &v1,
+		"ref", &sv0,
+		"filename", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[client.Reference](thread, v0)
+	p1, err := starlarkrt.UnpackAs[client.Reference](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter ref: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[string](thread, v1)
+	p2, err := starlarkrt.UnpackAs[string](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter filename: %w", b.Name(), err)
 	}
@@ -69,26 +69,26 @@ func fn_ReadFileHead(thread *starlark.Thread, b *starlark.Builtin, args starlark
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
-		v2 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
+		sv2 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"ref", &v0,
-		"filename", &v1,
-		"n", &v2,
+		"ref", &sv0,
+		"filename", &sv1,
+		"n", &sv2,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[client.Reference](thread, v0)
+	p1, err := starlarkrt.UnpackAs[client.Reference](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter ref: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[string](thread, v1)
+	p2, err := starlarkrt.UnpackAs[string](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter filename: %w", b.Name(), err)
 	}
-	p3, err := starlarkrt.UnpackAs[int](thread, v2)
+	p3, err := starlarkrt.UnpackAs[int](thread, sv2)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter n: %w", b.Name(), err)
 	}

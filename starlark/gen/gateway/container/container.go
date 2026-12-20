@@ -66,40 +66,106 @@ func fn_NewContainer(thread *starlark.Thread, b *starlark.Builtin, args starlark
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
-		v2 starlark.Value
-		v3 starlark.Value
-		v4 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		sv2   starlark.Value
+		sv3   starlark.Value
+		sv4   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
+		opt_6 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"cm", &v0,
-		"exec", &v1,
-		"sm", &v2,
-		"g", &v3,
-		"req", &v4,
+		"cm", &sv0,
+		"exec", &sv1,
+		"sm", &sv2,
+		"g", &sv3,
+		"req?", &sv4,
+		"container_id??", &opt_0,
+		"net_mode??", &opt_1,
+		"hostname??", &opt_2,
+		"extra_hosts??", &opt_3,
+		"mounts??", &opt_4,
+		"platform??", &opt_5,
+		"constraints??", &opt_6,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[cache.Manager](thread, v0)
+	p1, err := starlarkrt.UnpackAs[cache.Manager](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter cm: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[executor.Executor](thread, v1)
+	p2, err := starlarkrt.UnpackAs[executor.Executor](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter exec: %w", b.Name(), err)
 	}
-	p3, err := starlarkrt.UnpackAs[*session.Manager](thread, v2)
+	p3, err := starlarkrt.UnpackAs[*session.Manager](thread, sv2)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter sm: %w", b.Name(), err)
 	}
-	p4, err := starlarkrt.UnpackAs[session.Group](thread, v3)
+	p4, err := starlarkrt.UnpackAs[session.Group](thread, sv3)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter g: %w", b.Name(), err)
 	}
-	p5, err := starlarkrt.UnpackAs[targetpkg.NewContainerRequest](thread, v4)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+	var p5 targetpkg.NewContainerRequest
+	if sv4 != nil && sv4 != starlark.None {
+		p5, err = starlarkrt.UnpackAs[targetpkg.NewContainerRequest](thread, sv4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter req: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter container_id: %w", b.Name(), err)
+		}
+		p5.ContainerID = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[pb.NetMode](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter net_mode: %w", b.Name(), err)
+		}
+		p5.NetMode = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter hostname: %w", b.Name(), err)
+		}
+		p5.Hostname = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]executor.HostIP](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter extra_hosts: %w", b.Name(), err)
+		}
+		p5.ExtraHosts = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]targetpkg.Mount](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter mounts: %w", b.Name(), err)
+		}
+		p5.Mounts = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*pb.Platform](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter platform: %w", b.Name(), err)
+		}
+		p5.Platform = fv
+	}
+	if opt_6 != nil && opt_6 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*pb.WorkerConstraints](thread, opt_6)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
+		}
+		p5.Constraints = fv
 	}
 	r0, err := targetpkg.NewContainer(ctxArg, p1, p2, p3, p4, p5)
 	if err != nil {
@@ -116,56 +182,56 @@ func fn_PrepareMounts(thread *starlark.Thread, b *starlark.Builtin, args starlar
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
-		v2 starlark.Value
-		v3 starlark.Value
-		v4 starlark.Value
-		v5 starlark.Value
-		v6 starlark.Value
-		v7 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
+		sv2 starlark.Value
+		sv3 starlark.Value
+		sv4 starlark.Value
+		sv5 starlark.Value
+		sv6 starlark.Value
+		sv7 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"mm", &v0,
-		"cm", &v1,
-		"g", &v2,
-		"cwd", &v3,
-		"mnts", &v4,
-		"refs", &v5,
-		"make_mutable", &v6,
-		"platform", &v7,
+		"mm", &sv0,
+		"cm", &sv1,
+		"g", &sv2,
+		"cwd", &sv3,
+		"mnts", &sv4,
+		"refs", &sv5,
+		"make_mutable", &sv6,
+		"platform", &sv7,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*mounts.MountManager](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*mounts.MountManager](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter mm: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[cache.Manager](thread, v1)
+	p2, err := starlarkrt.UnpackAs[cache.Manager](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter cm: %w", b.Name(), err)
 	}
-	p3, err := starlarkrt.UnpackAs[session.Group](thread, v2)
+	p3, err := starlarkrt.UnpackAs[session.Group](thread, sv2)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter g: %w", b.Name(), err)
 	}
-	p4, err := starlarkrt.UnpackAs[string](thread, v3)
+	p4, err := starlarkrt.UnpackAs[string](thread, sv3)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter cwd: %w", b.Name(), err)
 	}
-	p5, err := starlarkrt.UnpackAs[[]*pb.Mount](thread, v4)
+	p5, err := starlarkrt.UnpackAs[[]*pb.Mount](thread, sv4)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter mnts: %w", b.Name(), err)
 	}
-	p6, err := starlarkrt.UnpackAs[[]*worker.WorkerRef](thread, v5)
+	p6, err := starlarkrt.UnpackAs[[]*worker.WorkerRef](thread, sv5)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter refs: %w", b.Name(), err)
 	}
-	p7, err := starlarkrt.UnpackAs[targetpkg.MakeMutable](thread, v6)
+	p7, err := starlarkrt.UnpackAs[targetpkg.MakeMutable](thread, sv6)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter make_mutable: %w", b.Name(), err)
 	}
-	p8, err := starlarkrt.UnpackAs[string](thread, v7)
+	p8, err := starlarkrt.UnpackAs[string](thread, sv7)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter platform: %w", b.Name(), err)
 	}
@@ -179,20 +245,20 @@ func fn_PrepareMounts(thread *starlark.Thread, b *starlark.Builtin, args starlar
 func fn_MountWithSession(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"m", &v0,
-		"g", &v1,
+		"m", &sv0,
+		"g", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[cache.Mountable](thread, v0)
+	p0, err := starlarkrt.UnpackAs[cache.Mountable](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter m: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[session.Group](thread, v1)
+	p1, err := starlarkrt.UnpackAs[session.Group](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter g: %w", b.Name(), err)
 	}
@@ -653,14 +719,14 @@ func (w *Wrap_Mount) m_Mount_Descriptor(thread *starlark.Thread, b *starlark.Bui
 func (w *Wrap_Mount) m_Mount_EqualMessageVT(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"that_msg", &v0,
+		"that_msg", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[proto.Message](thread, v0)
+	p0, err := starlarkrt.UnpackAs[proto.Message](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter that_msg: %w", b.Name(), err)
 	}
@@ -671,14 +737,14 @@ func (w *Wrap_Mount) m_Mount_EqualMessageVT(thread *starlark.Thread, b *starlark
 func (w *Wrap_Mount) m_Mount_EqualVT(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"that", &v0,
+		"that", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[*pb.Mount](thread, v0)
+	p0, err := starlarkrt.UnpackAs[*pb.Mount](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter that: %w", b.Name(), err)
 	}
@@ -797,14 +863,14 @@ func (w *Wrap_Mount) m_Mount_GetTmpfsOpt(thread *starlark.Thread, b *starlark.Bu
 func (w *Wrap_Mount) m_Mount_MarshalToSizedBufferVT(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"d_at_a", &v0,
+		"d_at_a", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[[]byte](thread, v0)
+	p0, err := starlarkrt.UnpackAs[[]byte](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter d_at_a: %w", b.Name(), err)
 	}
@@ -818,14 +884,14 @@ func (w *Wrap_Mount) m_Mount_MarshalToSizedBufferVT(thread *starlark.Thread, b *
 func (w *Wrap_Mount) m_Mount_MarshalToVT(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"d_at_a", &v0,
+		"d_at_a", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[[]byte](thread, v0)
+	p0, err := starlarkrt.UnpackAs[[]byte](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter d_at_a: %w", b.Name(), err)
 	}
@@ -896,14 +962,14 @@ func (w *Wrap_Mount) m_Mount_String(thread *starlark.Thread, b *starlark.Builtin
 func (w *Wrap_Mount) m_Mount_UnmarshalVT(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"d_at_a", &v0,
+		"d_at_a", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[[]byte](thread, v0)
+	p0, err := starlarkrt.UnpackAs[[]byte](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter d_at_a: %w", b.Name(), err)
 	}

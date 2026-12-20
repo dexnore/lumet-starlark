@@ -7,6 +7,7 @@ import (
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	targetpkg "github.com/ep0ll/lumet/context/llbutil"
 	"github.com/moby/buildkit/frontend/gateway/client"
+	"github.com/moby/buildkit/util/apicaps"
 	"go.starlark.net/starlark"
 )
 
@@ -28,14 +29,14 @@ func init() {
 func fn_WithInternalName(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"name", &v0,
+		"name", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
 	}
@@ -46,16 +47,73 @@ func fn_WithInternalName(thread *starlark.Thread, b *starlark.Builtin, args star
 func fn_MarshalOpts(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"c", &v0,
+		"c?", &sv0,
+		"opts??", &opt_0,
+		"session_id??", &opt_1,
+		"workers??", &opt_2,
+		"product??", &opt_3,
+		"llb_caps??", &opt_4,
+		"caps??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[client.BuildOpts](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
+	var p0 client.BuildOpts
+	if sv0 != nil && sv0 != starlark.None {
+		p0, err = starlarkrt.UnpackAs[client.BuildOpts](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[map[string]string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+		}
+		p0.Opts = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter session_id: %w", b.Name(), err)
+		}
+		p0.SessionID = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]client.WorkerInfo](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter workers: %w", b.Name(), err)
+		}
+		p0.Workers = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter product: %w", b.Name(), err)
+		}
+		p0.Product = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[apicaps.CapSet](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter llb_caps: %w", b.Name(), err)
+		}
+		p0.LLBCaps = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[apicaps.CapSet](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter caps: %w", b.Name(), err)
+		}
+		p0.Caps = fv
 	}
 	r0 := targetpkg.MarshalOpts(p0)
 	return starlarkrt.FromGo(r0), nil

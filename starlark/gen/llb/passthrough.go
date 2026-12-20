@@ -42,22 +42,22 @@ func fn_NewPassthroughOp(thread *starlark.Thread, b *starlark.Builtin, args star
 		return nil, err
 	}
 	var (
-		v0   starlark.Value
-		v1   starlark.Value
+		sv0  starlark.Value
+		sv1  starlark.Value
 		vVar starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
-		"id", &v0,
-		"inputs", &v1,
+		"id", &sv0,
+		"inputs", &sv1,
 		"opts?", &vVar,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter id: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[[]targetpkg.PassthroughInput](thread, v1)
+	p1, err := starlarkrt.UnpackAs[[]targetpkg.PassthroughInput](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter inputs: %w", b.Name(), err)
 	}
@@ -77,22 +77,22 @@ func fn_NewPassthrough(thread *starlark.Thread, b *starlark.Builtin, args starla
 		return nil, err
 	}
 	var (
-		v0   starlark.Value
-		v1   starlark.Value
+		sv0  starlark.Value
+		sv1  starlark.Value
 		vVar starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
-		"id", &v0,
-		"inputs", &v1,
+		"id", &sv0,
+		"inputs", &sv1,
 		"opts?", &vVar,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter id: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[[]targetpkg.PassthroughInput](thread, v1)
+	p1, err := starlarkrt.UnpackAs[[]targetpkg.PassthroughInput](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter inputs: %w", b.Name(), err)
 	}
@@ -342,14 +342,14 @@ func (w *Wrap_PassthroughOp) m_PassthroughOp_Marshal(thread *starlark.Thread, b 
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"constraints", &v0,
+		"constraints", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter constraints: %w", b.Name(), err)
 	}
@@ -372,14 +372,14 @@ func (w *Wrap_PassthroughOp) m_PassthroughOp_Output(thread *starlark.Thread, b *
 func (w *Wrap_PassthroughOp) m_PassthroughOp_OutputAt(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"index", &v0,
+		"index", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[int](thread, v0)
+	p0, err := starlarkrt.UnpackAs[int](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter index: %w", b.Name(), err)
 	}
@@ -395,14 +395,14 @@ func (w *Wrap_PassthroughOp) m_PassthroughOp_Validate(thread *starlark.Thread, b
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"a1", &v0,
+		"a1", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.Constraints](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter a1: %w", b.Name(), err)
 	}

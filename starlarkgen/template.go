@@ -318,13 +318,13 @@ const declsTemplate = `
 {{- if .Call.FixedParams}}
 	var (
 {{- range $i, $p := .Call.FixedParams}}
-		v{{$i}} starlark.Value
+		sv{{$i}} starlark.Value
 {{- end}}
 		vVar starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
 {{- range $i, $p := .Call.FixedParams}}
-		"{{$p.StarlarkName}}", &v{{$i}},
+		"{{$p.StarlarkName}}", &sv{{$i}},
 {{- end}}
 		"{{.Call.VariadicParam.StarlarkName}}?", &vVar,
 	); err != nil {
@@ -339,7 +339,7 @@ const declsTemplate = `
 {{- else if .Call.FixedParams}}
 	var (
 {{- range $i, $p := .Call.FixedParams}}
-		v{{$i}} starlark.Value
+		sv{{$i}} starlark.Value
 {{- range $f := $p.OptionFields}}
 		{{$f.VarName}} starlark.Value
 {{- end}}
@@ -347,7 +347,7 @@ const declsTemplate = `
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
 {{- range $i, $p := .Call.FixedParams}}
-		"{{$p.StarlarkName}}{{if $p.IsOptional}}?{{end}}", &v{{$i}},
+		"{{$p.StarlarkName}}{{if $p.IsOptional}}?{{end}}", &sv{{$i}},
 {{- range $f := $p.OptionFields}}
 		"{{$f.StarlarkName}}??", &{{$f.VarName}},
 {{- end}}
@@ -363,8 +363,8 @@ const declsTemplate = `
 {{- range $i, $p := .Call.FixedParams}}
 {{- if $p.IsOptional}}
 	var {{$p.VarName}} {{$p.TypeStr}}
-	if v{{$i}} != nil && v{{$i}} != starlark.None {
-		{{$p.VarName}}, err = starlarkrt.UnpackAs[{{$p.TypeStr}}](thread, v{{$i}})
+	if sv{{$i}} != nil && sv{{$i}} != starlark.None {
+		{{$p.VarName}}, err = starlarkrt.UnpackAs[{{$p.TypeStr}}](thread, sv{{$i}})
 		if err != nil {
 			return nil, fmt.Errorf("%s: parameter {{$p.StarlarkName}}: %w", b.Name(), err)
 		}
@@ -379,7 +379,7 @@ const declsTemplate = `
 	}
 {{- end}}
 {{- else}}
-	{{$p.VarName}}, err := starlarkrt.UnpackAs[{{$p.TypeStr}}](thread, v{{$i}})
+	{{$p.VarName}}, err := starlarkrt.UnpackAs[{{$p.TypeStr}}](thread, sv{{$i}})
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter {{$p.StarlarkName}}: %w", b.Name(), err)
 	}

@@ -310,14 +310,19 @@ func (e *Extractor) buildModel(tp *types.Package, objs []types.Object, singleFil
 	hasDecls := len(model.Consts)+len(model.Vars)+len(model.Funcs)+len(model.UnexportedSigFuncs)+
 		len(model.Structs)+len(model.DefinedTypes)+len(model.Interfaces)+len(model.Aliases) > 0
 	if hasDecls {
-		model.Imports = filterUsedImports(im.specs(extra...), needContext, needSyntax, singleFile)
+		constsOnly := len(model.Consts) > 0 &&
+			len(model.Vars)+len(model.Funcs)+len(model.UnexportedSigFuncs)+
+				len(model.Structs)+len(model.DefinedTypes)+len(model.Interfaces)+len(model.Aliases) == 0
+		model.Imports = filterUsedImports(im.specs(extra...), needContext, needSyntax, singleFile, constsOnly)
 	}
 	return model, nil
 }
 
-func filterUsedImports(specs []ImportSpec, needContext, needSyntax, singleFile bool) []ImportSpec {
+func filterUsedImports(specs []ImportSpec, needContext, needSyntax, singleFile, constsOnly bool) []ImportSpec {
 	return slices.DeleteFunc(specs, func(s ImportSpec) bool {
 		switch s.Path {
+		case "fmt", "github.com/ep0ll/lumet-starlark/starlarkrt":
+			return constsOnly
 		case "context":
 			return !needContext
 		case "go.starlark.net/syntax":

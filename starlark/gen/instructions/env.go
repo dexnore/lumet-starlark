@@ -34,20 +34,20 @@ func init() {
 func fn_Pair(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"key", &v0,
-		"value", &v1,
+		"key", &sv0,
+		"value", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter key: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[string](thread, v1)
+	p1, err := starlarkrt.UnpackAs[string](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter value: %w", b.Name(), err)
 	}
@@ -77,14 +77,14 @@ func fn_Env(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, k
 func fn_EnvMap(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"m", &v0,
+		"m", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[map[string]string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[map[string]string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter m: %w", b.Name(), err)
 	}

@@ -27,14 +27,14 @@ func init() {
 func fn_Onbuild(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"expr", &v0,
+		"expr", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter expr: %w", b.Name(), err)
 	}
@@ -45,20 +45,20 @@ func fn_Onbuild(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 func fn_OnbuildInstr(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"desc", &v0,
-		"instr", &v1,
+		"desc", &sv0,
+		"instr", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter desc: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[targetpkg.Instruction](thread, v1)
+	p1, err := starlarkrt.UnpackAs[targetpkg.Instruction](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter instr: %w", b.Name(), err)
 	}

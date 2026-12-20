@@ -2421,22 +2421,79 @@ func (w *Wrap_MetaResolver) m_MetaResolver_ResolveSourceMetadata(thread *starlar
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"op", &v0,
-		"opt", &v1,
+		"op", &sv0,
+		"opt?", &sv1,
+		"log_name??", &opt_0,
+		"source_policies??", &opt_1,
+		"image_opt??", &opt_2,
+		"oci_layout_opt??", &opt_3,
+		"git_opt??", &opt_4,
+		"http_opt??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*pb.SourceOp](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*pb.SourceOp](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter op: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[targetpkg.Opt](thread, v1)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+	var p2 targetpkg.Opt
+	if sv1 != nil && sv1 != starlark.None {
+		p2, err = starlarkrt.UnpackAs[targetpkg.Opt](thread, sv1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter log_name: %w", b.Name(), err)
+		}
+		p2.LogName = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]*moby_buildkit_v1_sourcepolicy.Policy](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter source_policies: %w", b.Name(), err)
+		}
+		p2.SourcePolicies = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*targetpkg.ResolveImageOpt](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter image_opt: %w", b.Name(), err)
+		}
+		p2.ImageOpt = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*targetpkg.ResolveOCILayoutOpt](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter oci_layout_opt: %w", b.Name(), err)
+		}
+		p2.OCILayoutOpt = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*targetpkg.ResolveGitOpt](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter git_opt: %w", b.Name(), err)
+		}
+		p2.GitOpt = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*targetpkg.ResolveHTTPOpt](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter http_opt: %w", b.Name(), err)
+		}
+		p2.HTTPOpt = fv
 	}
 	r0, err := w.Val.ResolveSourceMetadata(ctxArg, p1, p2)
 	if err != nil {

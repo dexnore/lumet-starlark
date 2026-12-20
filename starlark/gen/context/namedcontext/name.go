@@ -28,14 +28,14 @@ func init() {
 func fn_Canonical(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"raw", &v0,
+		"raw", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter raw: %w", b.Name(), err)
 	}
@@ -49,20 +49,20 @@ func fn_Canonical(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 func fn_Qualified(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"name", &v0,
-		"p", &v1,
+		"name", &sv0,
+		"p", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[*v1.Platform](thread, v1)
+	p1, err := starlarkrt.UnpackAs[*v1.Platform](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter p: %w", b.Name(), err)
 	}

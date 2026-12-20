@@ -8,6 +8,9 @@ import (
 	"github.com/ep0ll/lumet/context/loader"
 	targetpkg "github.com/ep0ll/lumet/context/namedcontext"
 	"github.com/ep0ll/lumet/frontend"
+	"github.com/moby/buildkit/client/llb"
+	digest "github.com/opencontainers/go-digest"
+	"github.com/opencontainers/image-spec/specs-go/v1"
 	"go.starlark.net/starlark"
 )
 
@@ -29,28 +32,85 @@ func init() {
 func fn_Resolve(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
-		v2 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		sv2   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"name", &v0,
-		"client", &v1,
-		"opt", &v2,
+		"name", &sv0,
+		"client", &sv1,
+		"opt?", &sv2,
+		"no_ignore_patterns??", &opt_0,
+		"async_local_opts??", &opt_1,
+		"platform??", &opt_2,
+		"resolve_mode??", &opt_3,
+		"capture_digest??", &opt_4,
+		"shared_key??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[frontend.Client](thread, v1)
+	p1, err := starlarkrt.UnpackAs[frontend.Client](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter client: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[loader.ContextOpt](thread, v2)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+	var p2 loader.ContextOpt
+	if sv2 != nil && sv2 != starlark.None {
+		p2, err = starlarkrt.UnpackAs[loader.ContextOpt](thread, sv2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[bool](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter no_ignore_patterns: %w", b.Name(), err)
+		}
+		p2.NoIgnorePatterns = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[func() []llb.LocalOption](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter async_local_opts: %w", b.Name(), err)
+		}
+		p2.AsyncLocalOpts = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*v1.Platform](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter platform: %w", b.Name(), err)
+		}
+		p2.Platform = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter resolve_mode: %w", b.Name(), err)
+		}
+		p2.ResolveMode = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*digest.Digest](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter capture_digest: %w", b.Name(), err)
+		}
+		p2.CaptureDigest = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter shared_key: %w", b.Name(), err)
+		}
+		p2.SharedKey = fv
 	}
 	r0, err := targetpkg.Resolve(p0, p1, p2)
 	if err != nil {
@@ -62,28 +122,85 @@ func fn_Resolve(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tupl
 func fn_ResolveBase(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
-		v2 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		sv2   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"name", &v0,
-		"client", &v1,
-		"opt", &v2,
+		"name", &sv0,
+		"client", &sv1,
+		"opt?", &sv2,
+		"no_ignore_patterns??", &opt_0,
+		"async_local_opts??", &opt_1,
+		"platform??", &opt_2,
+		"resolve_mode??", &opt_3,
+		"capture_digest??", &opt_4,
+		"shared_key??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[frontend.Client](thread, v1)
+	p1, err := starlarkrt.UnpackAs[frontend.Client](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter client: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[loader.ContextOpt](thread, v2)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+	var p2 loader.ContextOpt
+	if sv2 != nil && sv2 != starlark.None {
+		p2, err = starlarkrt.UnpackAs[loader.ContextOpt](thread, sv2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opt: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[bool](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter no_ignore_patterns: %w", b.Name(), err)
+		}
+		p2.NoIgnorePatterns = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[func() []llb.LocalOption](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter async_local_opts: %w", b.Name(), err)
+		}
+		p2.AsyncLocalOpts = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*v1.Platform](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter platform: %w", b.Name(), err)
+		}
+		p2.Platform = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter resolve_mode: %w", b.Name(), err)
+		}
+		p2.ResolveMode = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*digest.Digest](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter capture_digest: %w", b.Name(), err)
+		}
+		p2.CaptureDigest = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter shared_key: %w", b.Name(), err)
+		}
+		p2.SharedKey = fv
 	}
 	r0, err := targetpkg.ResolveBase(p0, p1, p2)
 	if err != nil {

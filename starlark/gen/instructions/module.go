@@ -7,7 +7,6 @@ import (
 	"go.starlark.net/starlarkstruct"
 
 	"context"
-	"reflect"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/moby/buildkit/client/llb"
@@ -30,28 +29,7 @@ type defaultSourceLocationInstruction struct {
 	location llb.ConstraintsOpt
 }
 
-func applyDefaultGateway(ctx context.Context, s *targetpkg.State) {
-	if s == nil || s.GatewayClient != nil {
-		return
-	}
-	if c := starlarkrt.GatewayClientFromContext(ctx); c != nil {
-		s.GatewayClient = c
-	}
-}
-
-func withDefaultGatewayClient(thread *starlark.Thread, opts []targetpkg.StateOption) []targetpkg.StateOption {
-	if c := starlarkrt.GatewayClientFromThread(thread); c != nil {
-		return append([]targetpkg.StateOption{targetpkg.WithGatewayClient(c)}, opts...)
-	}
-	return opts
-}
-
-func buildStageFromInstructions(thread *starlark.Thread, instrs []targetpkg.Instruction) (*targetpkg.State, error) {
-	return targetpkg.BuildStage(starlarkrt.ContextFromThread(thread), instrs, withDefaultGatewayClient(thread, nil)...)
-}
-
 func (d defaultSourceLocationInstruction) Apply(ctx context.Context, s *targetpkg.State) error {
-	applyDefaultGateway(ctx, s)
 	if !constraintsHaveSourceLocations(s.Constraints) && d.location != nil {
 		prev := s.Constraints
 		s.Constraints = append(append([]llb.ConstraintsOpt(nil), prev...), d.location)
@@ -103,30 +81,7 @@ func withUserLocation(instr targetpkg.Instruction, sm *llb.SourceMap, ranges ...
 
 // Capture the Starlark caller while the generated builtin still has access to
 // its thread, then attach BuildKit source-location constraints to instructions.
-var llbStatePtrType = reflect.TypeFor[*llb.State]()
-
 func init() {
-	starlarkrt.RegisterStageResolver(func(thread *starlark.Thread, v starlark.Value, targetType reflect.Type) (reflect.Value, bool, error) {
-		if targetType != llbStatePtrType {
-			return reflect.Value{}, false, nil
-		}
-		if st, err := starlarkrt.UnpackAs[*targetpkg.State](thread, v); err == nil && st != nil {
-			llbSt := st.LLB
-			return reflect.ValueOf(&llbSt), true, nil
-		}
-		if llbSt, err := starlarkrt.UnpackAs[llb.State](thread, v); err == nil {
-			return reflect.ValueOf(&llbSt), true, nil
-		}
-		if instrs, err := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, v); err == nil && len(instrs) > 0 {
-			st, err := buildStageFromInstructions(thread, instrs)
-			if err != nil {
-				return reflect.Value{}, true, err
-			}
-			llbSt := st.LLB
-			return reflect.ValueOf(&llbSt), true, nil
-		}
-		return reflect.Value{}, false, nil
-	})
 	starlarkrt.RegisterCallSiteHook(func(thread *starlark.Thread, value any) (any, bool) {
 		instr, ok := value.(targetpkg.Instruction)
 		if !ok || instr == nil {

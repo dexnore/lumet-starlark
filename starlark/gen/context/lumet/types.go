@@ -202,14 +202,14 @@ func (w *Wrap_Source) m_Source_IgnorePatterns(thread *starlark.Thread, b *starla
 func (w *Wrap_Source) m_Source_Location(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"r", &v0,
+		"r", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[[]*pb.Range](thread, v0)
+	p0, err := starlarkrt.UnpackAs[[]*pb.Range](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter r: %w", b.Name(), err)
 	}
@@ -234,22 +234,70 @@ func (w *Wrap_Source) m_Source_WarnSources(thread *starlark.Thread, b *starlark.
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0   starlark.Value
+		sv1   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"a1", &v0,
-		"a2", &v1,
+		"a1", &sv0,
+		"a2?", &sv1,
+		"level??", &opt_0,
+		"source_info??", &opt_1,
+		"range??", &opt_2,
+		"detail??", &opt_3,
+		"url??", &opt_4,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[string](thread, v0)
+	p1, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter a1: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[client.WarnOpts](thread, v1)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter a2: %w", b.Name(), err)
+	var p2 client.WarnOpts
+	if sv1 != nil && sv1 != starlark.None {
+		p2, err = starlarkrt.UnpackAs[client.WarnOpts](thread, sv1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter a2: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[int](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter level: %w", b.Name(), err)
+		}
+		p2.Level = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[*pb.SourceInfo](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter source_info: %w", b.Name(), err)
+		}
+		p2.SourceInfo = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[]*pb.Range](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter range: %w", b.Name(), err)
+		}
+		p2.Range = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[[][]byte](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter detail: %w", b.Name(), err)
+		}
+		p2.Detail = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[string](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter url: %w", b.Name(), err)
+		}
+		p2.URL = fv
 	}
 	w.Val.WarnSources(ctxArg, p1, p2)
 	return starlark.None, nil

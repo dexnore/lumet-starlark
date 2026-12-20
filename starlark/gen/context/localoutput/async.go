@@ -245,14 +245,14 @@ func (w *Wrap_AsyncOutput) m_AsyncOutput_ToInput(thread *starlark.Thread, b *sta
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"c", &v0,
+		"c", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*llb.Constraints](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*llb.Constraints](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
 	}
@@ -271,14 +271,14 @@ func (w *Wrap_AsyncOutput) m_AsyncOutput_Vertex(thread *starlark.Thread, b *star
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"c", &v0,
+		"c", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*llb.Constraints](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*llb.Constraints](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
 	}

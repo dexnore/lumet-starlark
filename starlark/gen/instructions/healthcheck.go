@@ -8,6 +8,7 @@ import (
 	targetpkg "github.com/ep0ll/lumet/instructions"
 	"github.com/ep0ll/lumet/instructions/healthcheck"
 	"go.starlark.net/starlark"
+	"time"
 )
 
 func init() {
@@ -28,16 +29,73 @@ func init() {
 func fn_Healthcheck(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0   starlark.Value
+		opt_0 starlark.Value
+		opt_1 starlark.Value
+		opt_2 starlark.Value
+		opt_3 starlark.Value
+		opt_4 starlark.Value
+		opt_5 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"opts", &v0,
+		"opts?", &sv0,
+		"test??", &opt_0,
+		"interval??", &opt_1,
+		"timeout??", &opt_2,
+		"start_period??", &opt_3,
+		"start_interval??", &opt_4,
+		"retries??", &opt_5,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[healthcheck.Options](thread, v0)
-	if err != nil {
-		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+	var p0 healthcheck.Options
+	if sv0 != nil && sv0 != starlark.None {
+		p0, err = starlarkrt.UnpackAs[healthcheck.Options](thread, sv0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
+		}
+	}
+	if opt_0 != nil && opt_0 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[healthcheck.Test](thread, opt_0)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter test: %w", b.Name(), err)
+		}
+		p0.Test = fv
+	}
+	if opt_1 != nil && opt_1 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[time.Duration](thread, opt_1)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter interval: %w", b.Name(), err)
+		}
+		p0.Interval = fv
+	}
+	if opt_2 != nil && opt_2 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[time.Duration](thread, opt_2)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter timeout: %w", b.Name(), err)
+		}
+		p0.Timeout = fv
+	}
+	if opt_3 != nil && opt_3 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[time.Duration](thread, opt_3)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter start_period: %w", b.Name(), err)
+		}
+		p0.StartPeriod = fv
+	}
+	if opt_4 != nil && opt_4 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[time.Duration](thread, opt_4)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter start_interval: %w", b.Name(), err)
+		}
+		p0.StartInterval = fv
+	}
+	if opt_5 != nil && opt_5 != starlark.None {
+		fv, err := starlarkrt.UnpackAs[int](thread, opt_5)
+		if err != nil {
+			return nil, fmt.Errorf("%s: parameter retries: %w", b.Name(), err)
+		}
+		p0.Retries = fv
 	}
 	r0 := targetpkg.Healthcheck(p0)
 	return starlarkrt.FromGoAt(thread, r0), nil

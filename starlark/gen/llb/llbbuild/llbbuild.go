@@ -65,16 +65,16 @@ func fn_NewBuildOp(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 		return nil, err
 	}
 	var (
-		v0   starlark.Value
+		sv0  starlark.Value
 		vVar starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
-		"source", &v0,
+		"source", &sv0,
 		"opt?", &vVar,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[llb.Output](thread, v0)
+	p0, err := starlarkrt.UnpackAs[llb.Output](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter source: %w", b.Name(), err)
 	}
@@ -89,14 +89,14 @@ func fn_NewBuildOp(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 func fn_WithFilename(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"fn", &v0,
+		"fn", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[string](thread, v0)
+	p0, err := starlarkrt.UnpackAs[string](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter fn: %w", b.Name(), err)
 	}
@@ -107,14 +107,14 @@ func fn_WithFilename(thread *starlark.Thread, b *starlark.Builtin, args starlark
 func fn_WithConstraints(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"co", &v0,
+		"co", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[llb.ConstraintsOpt](thread, v0)
+	p0, err := starlarkrt.UnpackAs[llb.ConstraintsOpt](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter co: %w", b.Name(), err)
 	}

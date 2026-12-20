@@ -27,14 +27,14 @@ func init() {
 func fn_IsNotFound(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"err", &v0,
+		"err", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[error](thread, v0)
+	p0, err := starlarkrt.UnpackAs[error](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter err: %w", b.Name(), err)
 	}
@@ -45,14 +45,14 @@ func fn_IsNotFound(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 func fn_IsFileTooLarge(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 	var err error
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"err", &v0,
+		"err", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[error](thread, v0)
+	p0, err := starlarkrt.UnpackAs[error](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter err: %w", b.Name(), err)
 	}

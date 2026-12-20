@@ -51,16 +51,16 @@ func fn_ApplyAll(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tup
 		return nil, err
 	}
 	var (
-		v0   starlark.Value
+		sv0  starlark.Value
 		vVar starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
-		"s", &v0,
+		"s", &sv0,
 		"instrs?", &vVar,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.State](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter s: %w", b.Name(), err)
 	}
@@ -68,7 +68,6 @@ func fn_ApplyAll(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tup
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter instrs: %w", b.Name(), err)
 	}
-	applyDefaultGateway(ctxArg, p1)
 	err = targetpkg.ApplyAll(ctxArg, p1, p2...)
 	if err != nil {
 		return nil, err
@@ -89,16 +88,16 @@ func fn_BuildStage(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 		return nil, err
 	}
 	var (
-		v0   starlark.Value
+		sv0  starlark.Value
 		vVar starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
-		"instrs", &v0,
+		"instrs", &sv0,
 		"opts?", &vVar,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, v0)
+	p1, err := starlarkrt.UnpackAs[[]targetpkg.Instruction](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter instrs: %w", b.Name(), err)
 	}
@@ -106,7 +105,6 @@ func fn_BuildStage(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 	}
-	p2 = withDefaultGatewayClient(thread, p2)
 	r0, err := targetpkg.BuildStage(ctxArg, p1, p2...)
 	if err != nil {
 		return nil, err
@@ -122,16 +120,16 @@ func fn_WithConstraints(thread *starlark.Thread, b *starlark.Builtin, args starl
 		return nil, err
 	}
 	var (
-		v0   starlark.Value
+		sv0  starlark.Value
 		vVar starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
-		"instr", &v0,
+		"instr", &sv0,
 		"opts?", &vVar,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[targetpkg.Instruction](thread, v0)
+	p0, err := starlarkrt.UnpackAs[targetpkg.Instruction](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter instr: %w", b.Name(), err)
 	}
@@ -151,22 +149,22 @@ func fn_WithLocation(thread *starlark.Thread, b *starlark.Builtin, args starlark
 		return nil, err
 	}
 	var (
-		v0   starlark.Value
-		v1   starlark.Value
+		sv0  starlark.Value
+		sv1  starlark.Value
 		vVar starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), fixedArgs, kwargs,
-		"instr", &v0,
-		"sm", &v1,
+		"instr", &sv0,
+		"sm", &sv1,
 		"ranges?", &vVar,
 	); err != nil {
 		return nil, err
 	}
-	p0, err := starlarkrt.UnpackAs[targetpkg.Instruction](thread, v0)
+	p0, err := starlarkrt.UnpackAs[targetpkg.Instruction](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter instr: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[*llb.SourceMap](thread, v1)
+	p1, err := starlarkrt.UnpackAs[*llb.SourceMap](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter sm: %w", b.Name(), err)
 	}
@@ -257,14 +255,14 @@ func (w *Wrap_InstructionFunc) m_InstructionFunc_Apply(thread *starlark.Thread, 
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"s", &v0,
+		"s", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.State](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter s: %w", b.Name(), err)
 	}
@@ -408,14 +406,14 @@ func (w *Wrap_Instruction) m_Instruction_Apply(thread *starlark.Thread, b *starl
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
+		sv0 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"s", &v0,
+		"s", &sv0,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[*targetpkg.State](thread, v0)
+	p1, err := starlarkrt.UnpackAs[*targetpkg.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter s: %w", b.Name(), err)
 	}

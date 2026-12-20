@@ -36,20 +36,20 @@ func fn_StateDigest(thread *starlark.Thread, b *starlark.Builtin, args starlark.
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"st", &v0,
-		"c", &v1,
+		"st", &sv0,
+		"c", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[llb.State](thread, v0)
+	p1, err := starlarkrt.UnpackAs[llb.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter st: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[client.Client](thread, v1)
+	p2, err := starlarkrt.UnpackAs[client.Client](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
 	}
@@ -68,20 +68,20 @@ func fn_SingleRef(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"st", &v0,
-		"c", &v1,
+		"st", &sv0,
+		"c", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[llb.State](thread, v0)
+	p1, err := starlarkrt.UnpackAs[llb.State](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter st: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[client.Client](thread, v1)
+	p2, err := starlarkrt.UnpackAs[client.Client](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter c: %w", b.Name(), err)
 	}
@@ -100,20 +100,20 @@ func fn_ReadFirstCandidate(thread *starlark.Thread, b *starlark.Builtin, args st
 		return nil, fmt.Errorf("%s: %w", b.Name(), err)
 	}
 	var (
-		v0 starlark.Value
-		v1 starlark.Value
+		sv0 starlark.Value
+		sv1 starlark.Value
 	)
 	if err = starlark.UnpackArgs(b.Name(), args, kwargs,
-		"ref", &v0,
-		"candidates", &v1,
+		"ref", &sv0,
+		"candidates", &sv1,
 	); err != nil {
 		return nil, err
 	}
-	p1, err := starlarkrt.UnpackAs[client.Reference](thread, v0)
+	p1, err := starlarkrt.UnpackAs[client.Reference](thread, sv0)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter ref: %w", b.Name(), err)
 	}
-	p2, err := starlarkrt.UnpackAs[[]string](thread, v1)
+	p2, err := starlarkrt.UnpackAs[[]string](thread, sv1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter candidates: %w", b.Name(), err)
 	}
