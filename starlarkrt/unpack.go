@@ -411,18 +411,14 @@ func unpackStruct(thread *starlark.Thread, v starlark.Value, targetType reflect.
 			if !ok {
 				return reflect.Value{}, fmt.Errorf("struct dict key must be string, got %s", item[0].Type())
 			}
-			if (k == "from" || k == "from_") {
+			if k == "from" || k == "from_" {
 				if _, isStr := starlark.AsString(item[1]); !isStr {
 					if stateIdx, hasState := fields["from_state"]; hasState {
 						stateField := out.FieldByIndex(stateIdx)
-						if rv, handled, err := resolveStageRef(thread, item[1], stateField.Type()); handled {
-							if err != nil {
-								return reflect.Value{}, fmt.Errorf("%s.%s: %w", targetType, k, err)
-							}
-							stateField.Set(rv)
-							continue
+						fv, handled, err := resolveStageRef(thread, item[1], stateField.Type())
+						if !handled {
+							fv, err = UnpackType(thread, item[1], stateField.Type())
 						}
-						fv, err := UnpackType(thread, item[1], stateField.Type())
 						if err != nil {
 							return reflect.Value{}, fmt.Errorf("%s.%s: %w", targetType, k, err)
 						}

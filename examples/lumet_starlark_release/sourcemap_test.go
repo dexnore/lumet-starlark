@@ -56,19 +56,32 @@ func newTestLoader(baseDir string) func(thread *starlark.Thread, module string) 
 	}
 }
 
-func TestReleaseExampleCarriesStagesStarLine53SourceMap(t *testing.T) {
+func newTestThread(t *testing.T) (string, *starlark.Thread) {
+	t.Helper()
 	absMain, err := filepath.Abs("main.py")
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile(absMain)
+	return absMain, &starlark.Thread{
+		Name: absMain,
+		Load: newTestLoader(filepath.Dir(absMain)),
+	}
+}
+
+func marshalFinalized(t *testing.T, state *targetpkg.State) *llb.Definition {
+	t.Helper()
+	def, err := state.Finalize().LLB.Marshal(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
+	return def
+}
 
-	thread := &starlark.Thread{
-		Name: absMain,
-		Load: newTestLoader(filepath.Dir(absMain)),
+func TestReleaseExampleCarriesStagesStarLine53SourceMap(t *testing.T) {
+	absMain, thread := newTestThread(t)
+	data, err := os.ReadFile(absMain)
+	if err != nil {
+		t.Fatal(err)
 	}
 	globals, err := starlark.ExecFile(thread, absMain, data, testPredeclared())
 	if err != nil {
@@ -90,23 +103,12 @@ func TestReleaseExampleCarriesStagesStarLine53SourceMap(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	def, err := state.Finalize().LLB.Marshal(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
+	def := marshalFinalized(t, state)
 	assertHasStagesStarLine(t, def, 64)
 }
 
 func TestBuildStageCarriesStagesStarLine53SourceMap(t *testing.T) {
-	absMain, err := filepath.Abs("main.py")
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	thread := &starlark.Thread{
-		Name: absMain,
-		Load: newTestLoader(filepath.Dir(absMain)),
-	}
+	absMain, thread := newTestThread(t)
 	globals, err := starlark.ExecFile(
 		thread,
 		absMain,
@@ -128,10 +130,7 @@ stage = instructions.build_stage(release_instructions(instructions, build))
 		t.Fatal(err)
 	}
 
-	def, err := state.Finalize().LLB.Marshal(context.Background())
-	if err != nil {
-		t.Fatal(err)
-	}
+	def := marshalFinalized(t, state)
 	assertHasStagesStarLine(t, def, 53)
 }
 
