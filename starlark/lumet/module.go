@@ -1,6 +1,8 @@
 package lumet
 
 import (
+	contextgen "github.com/ep0ll/lumet-starlark/starlark/gen/context"
+	instructionsgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	"github.com/moby/buildkit/client/llb/imagemetaresolver"
 	"github.com/moby/buildkit/client/llb/sourceresolver"
@@ -8,8 +10,9 @@ import (
 	"go.starlark.net/starlarkstruct"
 )
 
-// Module exposes the active BuildKit gateway client and its derived resolvers
-// to Starlark scripts via the predeclared `lumet` module.
+// Module exposes the active BuildKit gateway client, derived resolvers, and
+// Lumet submodules (context, instructions) to Starlark scripts via the
+// predeclared `lumet` module.
 var Module = &starlarkstruct.Module{
 	Name: "lumet",
 	Members: starlark.StringDict{
@@ -17,6 +20,11 @@ var Module = &starlarkstruct.Module{
 		"image_meta_resolver": starlark.NewBuiltin("image_meta_resolver", fnImageMetaResolver),
 		"source_resolver":     starlark.NewBuiltin("source_resolver", fnSourceResolver),
 	},
+}
+
+func init() {
+	starlarkrt.AttachSubmodule(Module.Members, "context", contextgen.Module)
+	starlarkrt.AttachSubmodule(Module.Members, "instructions", instructionsgen.Module)
 }
 
 func fnClient(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {

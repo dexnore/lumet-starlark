@@ -1,6 +1,6 @@
 """Entrypoint mirroring the lumet-starlark Dockerfile release build.
 
-Expects predeclared modules: instructions.
+Expects predeclared modules: lumet.
 """
 
 load(
@@ -14,6 +14,7 @@ load(
 
 def main():
     """Returns the lumet-starlark release build stage."""
+    instructions = lumet.instructions
     xx = instructions.build_stage(xx_instructions(instructions))
     base = instructions.build_stage(base_instructions(instructions, xx))
     version = instructions.build_stage(version_instructions(instructions, base))
