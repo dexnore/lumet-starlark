@@ -6,6 +6,8 @@ Expects predeclared modules: lumet, buildkit.
 load("builder.star", "builder_instructions")
 load("runtime.star", "runtime_instructions")
 
+instructions = lumet.instructions
+
 def main(ctx = None, c = None):
     """Builds the Go service stage and optionally solves it via gateway client."""
     steps = []

@@ -12,9 +12,10 @@ load(
     "xx_instructions",
 )
 
+instructions = lumet.instructions
+
 def main():
     """Returns the lumet-starlark release build stage."""
-    instructions = lumet.instructions
     xx = instructions.build_stage(xx_instructions(instructions))
     base = instructions.build_stage(base_instructions(instructions, xx))
     version = instructions.build_stage(version_instructions(instructions, base))

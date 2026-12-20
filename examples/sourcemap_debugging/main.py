@@ -6,6 +6,9 @@ Expects predeclared modules: lumet, buildkit.
 load("helpers.star", "app_steps", "base_setup")
 load("overrides.star", "overridden_steps")
 
+instructions = lumet.instructions
+llb = buildkit.client.llb
+
 def main(c = None):
     """Builds a stage mixing automatic Starlark locations and explicit overrides."""
     steps = []

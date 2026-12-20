@@ -6,6 +6,8 @@ Expects predeclared modules: buildkit.
 load("pipeline.star", "build_artifacts", "run_checks")
 load("sources.star", "create_sources")
 
+llb = buildkit.client.llb
+
 def main(c = None):
     """Constructs the LLB graph and optionally solves it with gateway client."""
     sources = create_sources(llb)
