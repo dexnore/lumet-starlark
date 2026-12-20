@@ -105,9 +105,6 @@ func fn_BuildStage(thread *starlark.Thread, b *starlark.Builtin, args starlark.T
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter opts: %w", b.Name(), err)
 	}
-	if c := starlarkrt.GatewayClientFromThread(thread); c != nil {
-		p2 = append([]targetpkg.StateOption{targetpkg.WithGatewayClient(c)}, p2...)
-	}
 	r0, err := targetpkg.BuildStage(ctxArg, p1, p2...)
 	if err != nil {
 		return nil, err

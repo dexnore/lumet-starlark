@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"github.com/ep0ll/lumet-starlark/starlarkrt"
 	targetpkg "github.com/ep0ll/lumet/context/namedcontext"
-	ocispecs "github.com/opencontainers/image-spec/specs-go/v1"
+	"github.com/opencontainers/image-spec/specs-go/v1"
 	"go.starlark.net/starlark"
 )
 
@@ -62,7 +62,7 @@ func fn_Qualified(thread *starlark.Thread, b *starlark.Builtin, args starlark.Tu
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter name: %w", b.Name(), err)
 	}
-	p1, err := starlarkrt.UnpackAs[*ocispecs.Platform](thread, v1)
+	p1, err := starlarkrt.UnpackAs[*v1.Platform](thread, v1)
 	if err != nil {
 		return nil, fmt.Errorf("%s: parameter p: %w", b.Name(), err)
 	}
