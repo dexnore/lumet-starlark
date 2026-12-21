@@ -163,36 +163,36 @@ github.com/cyphar/filepath-securejoin/pathrs-lite/procfs
 # github.com/dexnore/dexfile v0.0.0-20251127160521-bf646b585160
 ## explicit; go 1.23.4
 github.com/dexnore/dexfile/sbom
+# github.com/dexnore/lumet v0.0.0-20261221175208-3db1dab814ee => ./third_party/lumet
+## explicit; go 1.27
+github.com/dexnore/lumet/builder
+github.com/dexnore/lumet/context
+github.com/dexnore/lumet/context/archive
+github.com/dexnore/lumet/context/llbutil
+github.com/dexnore/lumet/context/loader
+github.com/dexnore/lumet/context/localoutput
+github.com/dexnore/lumet/context/lumet
+github.com/dexnore/lumet/context/namedcontext
+github.com/dexnore/lumet/frontend
+github.com/dexnore/lumet/frontend/config
+github.com/dexnore/lumet/frontend/resolver
+github.com/dexnore/lumet/gateway
+github.com/dexnore/lumet/instructions
+github.com/dexnore/lumet/instructions/add
+github.com/dexnore/lumet/instructions/copy
+github.com/dexnore/lumet/instructions/from
+github.com/dexnore/lumet/instructions/healthcheck
+github.com/dexnore/lumet/instructions/run
+github.com/dexnore/lumet/instructions/subrequests
+github.com/dexnore/lumet/result
+github.com/dexnore/lumet/sbom
+github.com/dexnore/lumet/solver
 # github.com/distribution/reference v0.6.0
 ## explicit; go 1.20
 github.com/distribution/reference
 # github.com/docker/go-units v0.5.0
 ## explicit
 github.com/docker/go-units
-# github.com/ep0ll/lumet v0.0.0-20261215140626-2dc3be0e6e88 => ./third_party/lumet
-## explicit; go 1.27
-github.com/ep0ll/lumet/builder
-github.com/ep0ll/lumet/context
-github.com/ep0ll/lumet/context/archive
-github.com/ep0ll/lumet/context/llbutil
-github.com/ep0ll/lumet/context/loader
-github.com/ep0ll/lumet/context/localoutput
-github.com/ep0ll/lumet/context/lumet
-github.com/ep0ll/lumet/context/namedcontext
-github.com/ep0ll/lumet/frontend
-github.com/ep0ll/lumet/frontend/config
-github.com/ep0ll/lumet/frontend/resolver
-github.com/ep0ll/lumet/gateway
-github.com/ep0ll/lumet/instructions
-github.com/ep0ll/lumet/instructions/add
-github.com/ep0ll/lumet/instructions/copy
-github.com/ep0ll/lumet/instructions/from
-github.com/ep0ll/lumet/instructions/healthcheck
-github.com/ep0ll/lumet/instructions/run
-github.com/ep0ll/lumet/instructions/subrequests
-github.com/ep0ll/lumet/result
-github.com/ep0ll/lumet/sbom
-github.com/ep0ll/lumet/solver
 # github.com/felixge/httpsnoop v1.1.0
 ## explicit; go 1.25
 github.com/felixge/httpsnoop
@@ -707,4 +707,4 @@ tags.cncf.io/container-device-interface/pkg/parser
 # tags.cncf.io/container-device-interface/specs-go v1.1.1
 ## explicit; go 1.19
 tags.cncf.io/container-device-interface/specs-go
-# github.com/ep0ll/lumet => ./third_party/lumet
+# github.com/dexnore/lumet => ./third_party/lumet

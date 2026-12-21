@@ -16,7 +16,7 @@ ENV GOFLAGS=-mod=vendor
 FROM base AS version
 ARG CHANNEL
 RUN --mount=target=. \
-  PKG=github.com/ep0ll/lumet-starlark \
+  PKG=github.com/dexnore/lumet-starlark \
   VERSION=$(./hack/detect "$CHANNEL") \
   REVISION=$(git rev-parse HEAD)$(if ! git diff --no-ext-diff --quiet --exit-code; then echo .m; fi) \
   && echo "-X ${PKG}/version.Version=${VERSION} -X ${PKG}/version.Revision=${REVISION} -X ${PKG}/version.Package=${PKG}" | tee /tmp/.ldflags \

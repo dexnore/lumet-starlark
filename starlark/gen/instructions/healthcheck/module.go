@@ -7,7 +7,7 @@ import (
 	"go.starlark.net/starlarkstruct"
 )
 
-// Module exposes the github.com/ep0ll/lumet/instructions/healthcheck package symbols to Starlark.
+// Module exposes the github.com/dexnore/lumet/instructions/healthcheck package symbols to Starlark.
 var Module = &starlarkstruct.Module{
 	Name:    "healthcheck",
 	Members: starlark.StringDict{},

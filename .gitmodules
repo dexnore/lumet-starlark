@@ -1,6 +1,6 @@
 [submodule "third_party/lumet-golang"]
 	path = third_party/lumet-golang
-	url = https://github.com/ep0ll/lumet-golang.git
+	url = https://github.com/dexnore/lumet-golang.git
 [submodule "third_party/lumet"]
 	path = third_party/lumet
-	url = https://github.com/ep0ll/lumet.git
+	url = https://github.com/dexnore/lumet.git

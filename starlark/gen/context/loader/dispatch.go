@@ -5,9 +5,9 @@ package loader
 import (
 	"context"
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	targetpkg "github.com/ep0ll/lumet/context/loader"
-	"github.com/ep0ll/lumet/frontend"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	targetpkg "github.com/dexnore/lumet/context/loader"
+	"github.com/dexnore/lumet/frontend"
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/docker-image-spec/specs-go/v1"
 	"go.starlark.net/starlark"

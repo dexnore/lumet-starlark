@@ -5,8 +5,8 @@ package namedcontext
 import (
 	"context"
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	targetpkg "github.com/ep0ll/lumet/context/namedcontext"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	targetpkg "github.com/dexnore/lumet/context/namedcontext"
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
 )

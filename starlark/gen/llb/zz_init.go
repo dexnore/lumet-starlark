@@ -3,10 +3,10 @@
 package llb
 
 import (
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	imagemetaresolver "github.com/ep0ll/lumet-starlark/starlark/gen/llb/imagemetaresolver"
-	llbbuild "github.com/ep0ll/lumet-starlark/starlark/gen/llb/llbbuild"
-	sourceresolver "github.com/ep0ll/lumet-starlark/starlark/gen/llb/sourceresolver"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	imagemetaresolver "github.com/dexnore/lumet-starlark/starlark/gen/llb/imagemetaresolver"
+	llbbuild "github.com/dexnore/lumet-starlark/starlark/gen/llb/llbbuild"
+	sourceresolver "github.com/dexnore/lumet-starlark/starlark/gen/llb/sourceresolver"
 )
 
 func init() {

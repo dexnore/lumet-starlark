@@ -4,7 +4,7 @@ package llbbuild
 
 import (
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
 	"github.com/moby/buildkit/client/llb"
 	targetpkg "github.com/moby/buildkit/client/llb/llbbuild"
 	"github.com/moby/buildkit/util/apicaps"

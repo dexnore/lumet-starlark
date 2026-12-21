@@ -7,14 +7,14 @@ import (
 	"go.starlark.net/starlarkstruct"
 
 	"context"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	targetpkg "github.com/ep0ll/lumet/instructions"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	targetpkg "github.com/dexnore/lumet/instructions"
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/buildkit/frontend/dockerfile/parser"
 	"github.com/moby/buildkit/solver/pb"
 )
 
-// Module exposes the github.com/ep0ll/lumet/instructions package symbols to Starlark.
+// Module exposes the github.com/dexnore/lumet/instructions package symbols to Starlark.
 var Module = &starlarkstruct.Module{
 	Name:    "instructions",
 	Members: starlark.StringDict{},

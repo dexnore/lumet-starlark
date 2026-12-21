@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/ep0ll/lumet-starlark/frontend"
-	"github.com/ep0ll/lumet-starlark/starlark/buildkit"
-	"github.com/ep0ll/lumet-starlark/starlark/lumet"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	"github.com/ep0ll/lumet-starlark/version"
+	"github.com/dexnore/lumet-starlark/frontend"
+	"github.com/dexnore/lumet-starlark/starlark/buildkit"
+	"github.com/dexnore/lumet-starlark/starlark/lumet"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	"github.com/dexnore/lumet-starlark/version"
 	"github.com/moby/buildkit/frontend/gateway/grpcclient"
 	"go.starlark.net/starlark"
 )

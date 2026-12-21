@@ -3,7 +3,7 @@
 package loader
 
 import (
-	targetpkg "github.com/ep0ll/lumet/context/loader"
+	targetpkg "github.com/dexnore/lumet/context/loader"
 	"go.starlark.net/starlark"
 )
 

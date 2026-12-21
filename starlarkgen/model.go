@@ -180,7 +180,7 @@ func newImportManager(srcImportPath, destPkg string) *importManager {
 	// Reserve standard runtime aliases.
 	m.reserve("starlark", "go.starlark.net/starlark")
 	m.reserve("starlarkstruct", "go.starlark.net/starlarkstruct")
-	m.reserve("starlarkrt", "github.com/ep0ll/lumet-starlark/starlarkrt")
+	m.reserve("starlarkrt", "github.com/dexnore/lumet-starlark/starlarkrt")
 	m.reserve("fmt", "fmt")
 	m.reserve("targetpkg", srcImportPath)
 	return m
@@ -220,7 +220,7 @@ func (m *importManager) specs(extra ...string) []ImportSpec {
 		"fmt":                          true,
 		"go.starlark.net/starlark":     true,
 		"go.starlark.net/starlarkstruct": true,
-		"github.com/ep0ll/lumet-starlark/starlarkrt": true,
+		"github.com/dexnore/lumet-starlark/starlarkrt": true,
 		m.srcImportPath:                true,
 	}
 	for _, p := range extra {

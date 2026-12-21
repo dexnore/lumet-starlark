@@ -18,7 +18,7 @@ instructions to Starlark programs.
   nested BuildKit source submodule is used for local generation.
 
 The generated wrappers depend on Lumet's ordinary Go APIs; those APIs remain
-owned by [ep0ll/lumet](https://github.com/ep0ll/lumet), not reimplemented here.
+owned by [dexnore/lumet](https://github.com/dexnore/lumet), not reimplemented here.
 The Starlark runtime is native Go and does not require a C ABI, shared library,
 or Rust FFI.
 
@@ -29,7 +29,7 @@ Both source repositories are recorded as Git submodules. The
 to it.
 
 ```sh
-git clone --recurse-submodules https://github.com/ep0ll/lumet-starlark.git
+git clone --recurse-submodules https://github.com/dexnore/lumet-starlark.git
 cd lumet-starlark
 # For an existing checkout:
 git submodule update --init --recursive

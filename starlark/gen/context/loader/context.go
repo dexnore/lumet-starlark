@@ -4,8 +4,8 @@ package loader
 
 import (
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	targetpkg "github.com/ep0ll/lumet/context/loader"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	targetpkg "github.com/dexnore/lumet/context/loader"
 	"github.com/moby/buildkit/client/llb"
 	digest "github.com/opencontainers/go-digest"
 	"github.com/opencontainers/image-spec/specs-go/v1"

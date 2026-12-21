@@ -5,8 +5,8 @@ package namedcontext
 import (
 	"context"
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	targetpkg "github.com/ep0ll/lumet/context/namedcontext"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	targetpkg "github.com/dexnore/lumet/context/namedcontext"
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/docker-image-spec/specs-go/v1"
 	"go.starlark.net/starlark"

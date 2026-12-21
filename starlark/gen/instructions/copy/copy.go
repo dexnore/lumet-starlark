@@ -4,8 +4,8 @@ package copy
 
 import (
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	targetpkg "github.com/ep0ll/lumet/instructions/copy"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	targetpkg "github.com/dexnore/lumet/instructions/copy"
 	"github.com/moby/buildkit/client/llb"
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"

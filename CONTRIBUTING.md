@@ -6,7 +6,7 @@ Thank you for contributing to `lumet-starlark`!
 
 1. Clone with submodules:
    ```sh
-   git clone --recursive https://github.com/ep0ll/lumet-starlark.git
+   git clone --recursive https://github.com/dexnore/lumet-starlark.git
    ```
 2. Regenerate Starlark bindings when upstream BuildKit or Lumet changes:
    ```sh

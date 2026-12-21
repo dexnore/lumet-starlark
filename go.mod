@@ -1,4 +1,4 @@
-module github.com/ep0ll/lumet-starlark
+module github.com/dexnore/lumet-starlark
 
 go 1.27
 
@@ -6,7 +6,7 @@ toolchain go1.27.5
 
 require (
 	github.com/containerd/platforms v1.0.0-rc.5
-	github.com/ep0ll/lumet v0.0.0-20261215140626-2dc3be0e6e88
+	github.com/dexnore/lumet v0.0.0-20261221175208-3db1dab814ee
 	github.com/moby/buildkit v0.35.1
 	github.com/moby/docker-image-spec v1.3.1
 	github.com/opencontainers/go-digest v1.0.0
@@ -98,4 +98,4 @@ require (
 	tags.cncf.io/container-device-interface/specs-go v1.1.1 // indirect
 )
 
-replace github.com/ep0ll/lumet => ./third_party/lumet
+replace github.com/dexnore/lumet => ./third_party/lumet

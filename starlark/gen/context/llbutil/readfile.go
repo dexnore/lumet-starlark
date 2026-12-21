@@ -5,8 +5,8 @@ package llbutil
 import (
 	"context"
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	targetpkg "github.com/ep0ll/lumet/context/llbutil"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	targetpkg "github.com/dexnore/lumet/context/llbutil"
 	"github.com/moby/buildkit/frontend/gateway/client"
 	"go.starlark.net/starlark"
 )

@@ -7,7 +7,7 @@ import (
 	"go.starlark.net/starlarkstruct"
 )
 
-// Module exposes the github.com/ep0ll/lumet/instructions/subrequests package symbols to Starlark.
+// Module exposes the github.com/dexnore/lumet/instructions/subrequests package symbols to Starlark.
 var Module = &starlarkstruct.Module{
 	Name:    "subrequests",
 	Members: starlark.StringDict{},

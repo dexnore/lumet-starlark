@@ -1,8 +1,8 @@
 package client
 
 import (
-	llbgen "github.com/ep0ll/lumet-starlark/starlark/gen/llb"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	llbgen "github.com/dexnore/lumet-starlark/starlark/gen/llb"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
 	"go.starlark.net/starlark"
 	"go.starlark.net/starlarkstruct"
 )

@@ -4,7 +4,7 @@ package imagemetaresolver
 
 import (
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
 	targetpkg "github.com/moby/buildkit/client/llb/imagemetaresolver"
 	"github.com/opencontainers/image-spec/specs-go/v1"
 	"go.starlark.net/starlark"

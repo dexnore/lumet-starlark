@@ -4,10 +4,10 @@ package namedcontext
 
 import (
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	"github.com/ep0ll/lumet/context/loader"
-	targetpkg "github.com/ep0ll/lumet/context/namedcontext"
-	"github.com/ep0ll/lumet/frontend"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	"github.com/dexnore/lumet/context/loader"
+	targetpkg "github.com/dexnore/lumet/context/namedcontext"
+	"github.com/dexnore/lumet/frontend"
 	"github.com/moby/buildkit/client/llb"
 	digest "github.com/opencontainers/go-digest"
 	"github.com/opencontainers/image-spec/specs-go/v1"

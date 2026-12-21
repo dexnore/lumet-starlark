@@ -2,7 +2,7 @@ package version
 
 var (
 	// Package is filled at linking time.
-	Package = "github.com/ep0ll/lumet-starlark"
+	Package = "github.com/dexnore/lumet-starlark"
 
 	// Version holds the complete version number. Filled in at linking time.
 	Version = "0.0.0+unknown"
@@ -11,5 +11,5 @@ var (
 	// the program at linking time.
 	Revision = ""
 
-	Syntax = "ep0ll/lumet-starlark"
+	Syntax = "dexnore/lumet-starlark"
 )

@@ -59,14 +59,14 @@ jobs:
           fi
 
           # Determine images to push
-          if [ "$GITHUB_REPOSITORY" = "ep0ll/lumet-starlark" ]; then
+          if [ "$GITHUB_REPOSITORY" = "dexnore/lumet-starlark" ]; then
             if [ "$TYP" = "tag" ]; then
-              echo 'image_name=["ep0ll/lumet-starlark","ep0ll/lumet-starlark-upstream"]' >> $GITHUB_OUTPUT
+              echo 'image_name=["dexnore/lumet-starlark","dexnore/lumet-starlark-upstream"]' >> $GITHUB_OUTPUT
             else
-              echo 'image_name=["ep0ll/lumet-starlark-upstream"]' >> $GITHUB_OUTPUT
+              echo 'image_name=["dexnore/lumet-starlark-upstream"]' >> $GITHUB_OUTPUT
             fi
           else
-            echo 'image_name=["ep0ll/lumet-starlark-upstream"]' >> $GITHUB_OUTPUT
+            echo 'image_name=["dexnore/lumet-starlark-upstream"]' >> $GITHUB_OUTPUT
             PUSH=
           fi
 

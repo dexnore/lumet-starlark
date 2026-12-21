@@ -14,7 +14,7 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
 	"golang.org/x/tools/go/packages"
 )
 
@@ -225,7 +225,7 @@ func (e *Extractor) buildModel(tp *types.Package, objs []types.Object, singleFil
 				continue
 			}
 			call := buildCallModel(o.Name(), "fn_"+o.Name(), sig, im)
-			if tp.Path() == "github.com/ep0ll/lumet/instructions" && isInstructionDecorator(o.Name()) {
+			if tp.Path() == "github.com/dexnore/lumet/instructions" && isInstructionDecorator(o.Name()) {
 				for i := range call.Results {
 					call.Results[i].IsInstruction = false
 				}
@@ -321,7 +321,7 @@ func (e *Extractor) buildModel(tp *types.Package, objs []types.Object, singleFil
 func filterUsedImports(specs []ImportSpec, needContext, needSyntax, singleFile, constsOnly bool) []ImportSpec {
 	return slices.DeleteFunc(specs, func(s ImportSpec) bool {
 		switch s.Path {
-		case "fmt", "github.com/ep0ll/lumet-starlark/starlarkrt":
+		case "fmt", "github.com/dexnore/lumet-starlark/starlarkrt":
 			return constsOnly
 		case "context":
 			return !needContext
@@ -501,7 +501,7 @@ func isInstructionResult(t types.Type) bool {
 	obj := named.Obj()
 	return obj.Name() == "Instruction" &&
 		obj.Pkg() != nil &&
-		obj.Pkg().Path() == "github.com/ep0ll/lumet/instructions"
+		obj.Pkg().Path() == "github.com/dexnore/lumet/instructions"
 }
 
 func buildStructModel(obj *types.TypeName, named *types.Named, st *types.Struct, tp *types.Package, im *importManager) StructModel {

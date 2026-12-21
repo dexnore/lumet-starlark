@@ -4,8 +4,8 @@ package instructions
 
 import (
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	targetpkg "github.com/ep0ll/lumet/instructions"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	targetpkg "github.com/dexnore/lumet/instructions"
 	"github.com/moby/buildkit/client/llb"
 	"go.starlark.net/starlark"
 )

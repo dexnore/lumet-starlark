@@ -7,7 +7,7 @@ import (
 	"go.starlark.net/starlarkstruct"
 )
 
-// Module exposes the github.com/ep0ll/lumet/context/llbutil package symbols to Starlark.
+// Module exposes the github.com/dexnore/lumet/context/llbutil package symbols to Starlark.
 var Module = &starlarkstruct.Module{
 	Name:    "llbutil",
 	Members: starlark.StringDict{},

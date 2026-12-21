@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/ep0ll/lumet-starlark/starlarkgen"
+	"github.com/dexnore/lumet-starlark/starlarkgen"
 )
 
 func main() {

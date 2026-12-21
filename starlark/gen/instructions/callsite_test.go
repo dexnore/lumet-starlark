@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	targetpkg "github.com/ep0ll/lumet/instructions"
-	llbgen "github.com/ep0ll/lumet-starlark/starlark/gen/llb"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	targetpkg "github.com/dexnore/lumet/instructions"
+	llbgen "github.com/dexnore/lumet-starlark/starlark/gen/llb"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
 	"go.starlark.net/starlark"
 )
 

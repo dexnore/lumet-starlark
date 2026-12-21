@@ -4,8 +4,8 @@ package healthcheck
 
 import (
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	targetpkg "github.com/ep0ll/lumet/instructions/healthcheck"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	targetpkg "github.com/dexnore/lumet/instructions/healthcheck"
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
 	"time"

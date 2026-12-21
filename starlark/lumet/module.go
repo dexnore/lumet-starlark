@@ -1,9 +1,9 @@
 package lumet
 
 import (
-	contextgen "github.com/ep0ll/lumet-starlark/starlark/gen/context"
-	instructionsgen "github.com/ep0ll/lumet-starlark/starlark/gen/instructions"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	contextgen "github.com/dexnore/lumet-starlark/starlark/gen/context"
+	instructionsgen "github.com/dexnore/lumet-starlark/starlark/gen/instructions"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
 	"github.com/moby/buildkit/client/llb/imagemetaresolver"
 	"github.com/moby/buildkit/client/llb/sourceresolver"
 	"go.starlark.net/starlark"

@@ -8,7 +8,7 @@ import (
 )
 
 // Source wraps a Starlark entrypoint's LLB SourceMap and satisfies
-// github.com/ep0ll/lumet/gateway.Source.
+// github.com/dexnore/lumet/gateway.Source.
 type Source struct {
 	sm     *llb.SourceMap
 	client gwclient.Client

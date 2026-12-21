@@ -3,13 +3,13 @@
 package instructions
 
 import (
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	add "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/add"
-	copy "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/copy"
-	from_ "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/from"
-	healthcheck "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/healthcheck"
-	run "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/run"
-	subrequests "github.com/ep0ll/lumet-starlark/starlark/gen/instructions/subrequests"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	add "github.com/dexnore/lumet-starlark/starlark/gen/instructions/add"
+	copy "github.com/dexnore/lumet-starlark/starlark/gen/instructions/copy"
+	from_ "github.com/dexnore/lumet-starlark/starlark/gen/instructions/from"
+	healthcheck "github.com/dexnore/lumet-starlark/starlark/gen/instructions/healthcheck"
+	run "github.com/dexnore/lumet-starlark/starlark/gen/instructions/run"
+	subrequests "github.com/dexnore/lumet-starlark/starlark/gen/instructions/subrequests"
 )
 
 func init() {

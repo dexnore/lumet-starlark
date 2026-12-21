@@ -5,7 +5,7 @@ package client
 import (
 	"context"
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
 	"github.com/moby/buildkit/client/llb"
 	"github.com/moby/buildkit/client/llb/sourceresolver"
 	targetpkg "github.com/moby/buildkit/frontend/gateway/client"

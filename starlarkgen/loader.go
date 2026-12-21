@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
 	"golang.org/x/tools/go/packages"
 )
 
@@ -41,7 +41,7 @@ func GenerateTree(opts GeneratorOptions) ([]string, error) {
 		base = pkgs[0].PkgPath
 	}
 
-	outImportBase := "github.com/ep0ll/lumet-starlark/" + strings.TrimPrefix(filepath.ToSlash(filepath.Clean(opts.OutDir)), "./")
+	outImportBase := "github.com/dexnore/lumet-starlark/" + strings.TrimPrefix(filepath.ToSlash(filepath.Clean(opts.OutDir)), "./")
 
 	relByPkg := make(map[string]string, len(pkgs))
 	for _, pkg := range pkgs {

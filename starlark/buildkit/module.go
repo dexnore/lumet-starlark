@@ -1,9 +1,9 @@
 package buildkit
 
 import (
-	buildkitclient "github.com/ep0ll/lumet-starlark/starlark/buildkit/client"
-	gatewaygen "github.com/ep0ll/lumet-starlark/starlark/gen/gateway"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
+	buildkitclient "github.com/dexnore/lumet-starlark/starlark/buildkit/client"
+	gatewaygen "github.com/dexnore/lumet-starlark/starlark/gen/gateway"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
 	"go.starlark.net/starlark"
 	"go.starlark.net/starlarkstruct"
 )

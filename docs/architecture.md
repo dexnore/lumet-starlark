@@ -27,7 +27,7 @@ The Starlark integration has three Go-native layers:
   Starlark runtime; its nested BuildKit submodule provides the source used for
   LLB binding generation.
 - `starlarkrt` and `starlarkgen` are owned by this repository and use the
-  module path `github.com/ep0ll/lumet-starlark`.
+  module path `github.com/dexnore/lumet-starlark`.
 
 There is no Go C ABI in the Starlark execution path. The separate Go C ABI and
 Rust binding pipeline is not used to construct or call Starlark values.

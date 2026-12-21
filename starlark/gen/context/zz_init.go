@@ -3,13 +3,13 @@
 package context
 
 import (
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	archive "github.com/ep0ll/lumet-starlark/starlark/gen/context/archive"
-	llbutil "github.com/ep0ll/lumet-starlark/starlark/gen/context/llbutil"
-	loader "github.com/ep0ll/lumet-starlark/starlark/gen/context/loader"
-	localoutput "github.com/ep0ll/lumet-starlark/starlark/gen/context/localoutput"
-	lumet "github.com/ep0ll/lumet-starlark/starlark/gen/context/lumet"
-	namedcontext "github.com/ep0ll/lumet-starlark/starlark/gen/context/namedcontext"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	archive "github.com/dexnore/lumet-starlark/starlark/gen/context/archive"
+	llbutil "github.com/dexnore/lumet-starlark/starlark/gen/context/llbutil"
+	loader "github.com/dexnore/lumet-starlark/starlark/gen/context/loader"
+	localoutput "github.com/dexnore/lumet-starlark/starlark/gen/context/localoutput"
+	lumet "github.com/dexnore/lumet-starlark/starlark/gen/context/lumet"
+	namedcontext "github.com/dexnore/lumet-starlark/starlark/gen/context/namedcontext"
 )
 
 func init() {

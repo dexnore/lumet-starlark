@@ -7,7 +7,7 @@ import (
 	"go.starlark.net/starlarkstruct"
 )
 
-// Module exposes the github.com/ep0ll/lumet/instructions/add package symbols to Starlark.
+// Module exposes the github.com/dexnore/lumet/instructions/add package symbols to Starlark.
 var Module = &starlarkstruct.Module{
 	Name:    "add",
 	Members: starlark.StringDict{},

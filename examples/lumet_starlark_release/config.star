@@ -4,7 +4,7 @@ GO_VERSION = "1.27"
 ALPINE_VERSION = "3.25"
 XX_VERSION = "1.6.1"
 
-PKG = "github.com/ep0ll/lumet-starlark"
+PKG = "github.com/dexnore/lumet-starlark"
 DEFAULT_CHANNEL = ""
 DEFAULT_BUILDTAGS = ""
 

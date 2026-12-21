@@ -5,9 +5,9 @@ package subrequests
 import (
 	"context"
 	"fmt"
-	"github.com/ep0ll/lumet-starlark/starlarkrt"
-	"github.com/ep0ll/lumet/instructions"
-	targetpkg "github.com/ep0ll/lumet/instructions/subrequests"
+	"github.com/dexnore/lumet-starlark/starlarkrt"
+	"github.com/dexnore/lumet/instructions"
+	targetpkg "github.com/dexnore/lumet/instructions/subrequests"
 	"go.starlark.net/starlark"
 )
 
